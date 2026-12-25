@@ -39,7 +39,7 @@
   function recs(s) {
     if (!s.rec.length) return ''; const tier = r => isClosed(r, s) ? 3 : r.tier, good = s.rec.filter(r => tier(r) < 3).sort((a, b) => a.tier - b.tier), out = s.rec.filter(r => tier(r) === 3), k = 'n' + s.id, op = ui.has(k);
     if (!good.length) return '';
-    let h = `<div class="nearby"><button data-a="tog" data-k="${k}" aria-expanded="${op}"><span>이 근처에 이런 곳도 있어요 ✨<br><b>${good.slice(0, 2).map(r => esc(PID[r.id].n)).join(', ')}</b></span><span aria-hidden="true">${op ? '접기' : '보기'}</span></button>`;
+    let h = `<div class="nearby"><button data-a="tog" data-k="${k}" aria-expanded="${op}"><span class="one">${op ? '이 근처에 이런 곳도 있어요 ✨' : `<i>✨ 근처 추천</i><b>${esc(PID[good[0].id].n)}</b>${good.length > 1 ? `<i>외 ${good.length - 1}곳</i>` : ''}`}</span><span aria-hidden="true">${op ? '접기' : '보기'}</span></button>`;
     if (op) { let t = 0; for (const r of good) { if (r.tier !== t) { t = r.tier; h += `<p class="tier t${t}">${TIER[t]}</p>` } h += recCard(r, s) } if (out.length) h += `<details><summary class="sm">이번엔 제외한 곳 ${out.length}</summary><div>${out.map(r => recCard(r, s)).join('')}</div></details>` }
     return h + '</div>';
   }
@@ -48,11 +48,11 @@
     const k = 's' + s.id, op = ui.has(k), dn = S.done[s.id], g = C.gap(s);
     const row = (t, v) => v ? `<dt>${t}</dt><dd>${v}</dd>` : '';
     return `<li class="st ${s.s} ${on ? 'on' : ''} ${dn ? 'dn' : ''}" id="i${s.id}"><span class="tm num">${s.t}</span><div class="bd"><button class="nm" data-a="tog" data-k="${k}" aria-expanded="${op}">${esc(s.n)}</button><div class="tags">${on ? '<span class="tag need">지금</span>' : ''}${tag(s.s)}</div>
-    <p class="sm mut">${esc(s.goal || '')}${s.stay ? ` · ${dur(s.stay)}${s.by === '고속버스' || s.by === '비행기' ? ' 이동' : ' 머물기'}` : ''}${s.c ? ` · 1인 약 ${yen(s.c)}` : ''}</p>${s.dl ? `<p class="sm" style="font-weight:700;color:var(--tori)">${s.dl}까지 버스 타는 곳에 도착</p>` : ''}
+    <p class="sm mut">${esc(s.goal || '')}${s.stay ? ` · ${dur(s.stay)}${/^직행버스|^유후인호|행 버스$|^제주항공/.test(s.n) ? ' 이동' : ' 머물기'}` : ''}${s.c ? ` · 1인&nbsp;약&nbsp;${yen(s.c)}` : ''}</p>${s.dl ? `<p class="sm" style="font-weight:700;color:var(--tori)">${s.dl}까지 버스 타는 곳에 도착</p>` : ''}
     ${op ? `<dl class="more">${row('가는 이유와 즐길 것', esc([s.why, s.d].filter(Boolean).join(' ')))}${row('추천 메뉴', esc(s.order || ''))}${row('맥주', esc(s.beer || ''))}${row('분위기', esc(s.vibe || ''))}${row('사진 찍기 좋은 곳', esc(s.photo || ''))}${row('예상 비용', s.c ? `1인 약 ${yen(s.c)}(약 ${(Math.round(s.c * T.rate / 1e4) * 100).toLocaleString()}원)` : '')}${row('알아둘 점', esc(s.st || ''))}${row('예약', esc(s.res || ''))}${row('가는 방법', esc(s.mv || ''))}${row('주소', s.addr ? esc(s.addr) + ` <button class="sm" style="color:var(--pine);text-decoration:underline;min-height:44px" data-a="copy" data-v="${esc(s.addr)}">복사</button>` : '')}${row('이어서 가기', esc(s.second || ''))}</dl>` : ''}
     ${s.warn && op ? `<div class="warn">${esc(s.warn)} <a href="${T.taxLink}" ${ext}>관광청 안내</a></div>` : ''}
     ${op ? `<div class="row"><button class="btn g s" data-a="smap" data-s="${s.id}">지도</button><a class="btn g s" href="${C.gdir(s.p, s.q, s.by && /지하철|버스/.test((s.mv || '')) ? 'transit' : 'walking')}" ${ext}>구글 길찾기</a><button class="btn g s" data-a="near" data-s="${s.id}">주변 대안 찾기</button>${s.tel ? `<a class="btn g s" href="tel:${s.tel}">전화</a>` : ''}${s.l && s.l[1] ? `<a class="btn g s" href="${esc(s.l[1])}" ${ext}>${esc(s.l[0])}</a>` : ''}<button class="btn g s" data-a="done" data-s="${s.id}" aria-pressed="${!!dn}">${dn ? '방문 완료 취소' : '방문 완료'}</button><button class="btn g s" data-a="fav" data-id="${s.id}" aria-pressed="${!!S.fav[s.id]}">${S.fav[s.id] ? '★ 즐겨찾기' : '☆ 즐겨찾기'}</button></div>` : ''}
-    ${recs(s)}${gapNote(s)}</div></li>${g.L.map(([id, t]) => `<li>${tempHtml(id, t)}</li>`).join('')}${s.next && s.go ? `<li class="mv"><span></span><span>${esc(s.by)} ${dur(s.go)}${s.slack > 0 ? ` · 여유 ${dur(s.slack)}` : ''}</span></li>` : ''}`;
+    ${recs(s)}${gapNote(s)}</div></li>${g.L.map(([id, t]) => `<li>${tempHtml(id, t)}</li>`).join('')}${s.next && s.go ? `<li class="mv"><span></span><span>${esc(s.by.replace('고속버스 + ', ''))} ${dur(s.go)}${s.slack > 0 ? ` · 여유 ${dur(s.slack)}` : ''}</span></li>` : ''}`;
   }
   const dayTabs = (cur, base) => `<nav class="days" aria-label="날짜">${days.map((d, i) => `<a href="#/${base}/${i + 1}" ${i === cur ? 'aria-current="page"' : ''}>${i + 1}일차</a>`).join('')}</nav>`;
 
@@ -69,7 +69,7 @@
     const r = ref(), d = days[r.day], L = d.steps, key = L.filter(s => s.s === 'book' || s.s === 'need' || s.dl);
     let h = `<header class="mast"><h1>FUKUOKA<br>TRIP</h1><p class="wx" id="wx">${wxT || '날씨 받는 중'}</p></header><p class="dayline"><span class="big">${r.live ? `${r.day + 1}일차` : r.over ? '여행 끝' : `D-${r.left}`}</span><span>${d.d} (${d.w}) ${r.live ? '' : '첫날 미리보기'}</span></p><p class="mut">${esc(d.title)}</p>`;
     if (r.live) {
-      const c = r.cur, n = r.next, by = n && (c && c.dl ? C.mins(c.dl) : n.m), go = n && c ? c.go : 0, lv = n ? by - (c && c.dl ? 0 : go) : 0, now = C.now().m;
+      const c = r.cur, n = r.next, by = n && (c && c.dl ? C.mins(c.dl) : n.m), go = n && c ? c.go : 0, lv = n ? by - go : 0, now = C.now().m;
       h += `<section class="now">${c ? `<p class="lead">일정상 지금</p><h2>${esc(c.n)}</h2>${tag(c.s)}` : '<p class="lead">아직 첫 일정 전입니다</p>'}${n ? `<div class="${c ? 'nx' : ''}"><p class="lead">다음</p><h2>${esc(n.n)}</h2>${tag(n.s)}<dl class="clock num"><div><dt>시작</dt><dd>${n.t}</dd></div><div><dt>이동</dt><dd>${c ? dur(go) : '–'}</dd></div><div><dt>출발까지</dt><dd>${c ? left(lv - now) : left(n.m - now)}</dd></div></dl>${c && c.dl ? `<div class="warn bad"><b>${c.dl}까지</b> 버스 타는 곳에 도착하세요.</div>` : ''}<div class="row f"><a class="btn" href="${C.gdir(n.p, n.q, /지하철|버스/.test(n.mv || '') ? 'transit' : 'walking')}" ${ext}>다음 장소 길찾기</a><button class="btn g" data-a="smap" data-s="${n.id}">지도</button></div></div>` : '<p class="mut" style="margin-top:10px">오늘 일정이 모두 끝났습니다.</p>'}</section>`;
     } else h += `<section class="now"><p class="lead">${r.over ? '여행이 끝났습니다' : '첫 일정'}</p><h2>${L[0].t} ${esc(L[0].n)}</h2>${tag(L[0].s)}<p class="sm mut" style="margin-top:8px">${r.over ? '다녀온 일정은 그대로 볼 수 있습니다.' : '여행이 시작되면 여기에 지금 장소와 다음 장소가 나옵니다.'}</p></section>`;
     h += `<nav class="quick" aria-label="빠른 메뉴"><a href="#/plan/${r.day + 1}"><span aria-hidden="true">🗓️</span>오늘 일정</a><a href="#/all"><span aria-hidden="true">📖</span>전체 일정</a><a href="#/map/${r.day + 1}"><span aria-hidden="true">🗺️</span>지도</a><a class="hot" href="#/near"><span aria-hidden="true">🔎</span>주변 대안 찾기</a><a href="#/info/book"><span aria-hidden="true">🎫</span>예약 정보</a><a href="#/info/need"><span aria-hidden="true">🧭</span>여행 필수 정보</a></nav>`;
@@ -90,7 +90,7 @@
   function nearInit(id) { const r = ref(); N.step = byId[id] || (r.live ? r.step : N.step || days[0].steps[3]); N.src = 'step'; N.p = N.step.p; N.label = N.step.n; N.res = null; shown = 8 }
   function budget() { // 쓸 수 있는 시간(분)
     if (N.avail) return { m: N.avail, t: `${dur(N.avail)} 기준` }; const r = ref();
-    if (r.live && r.cur && r.next) { const by = r.cur.dl ? C.mins(r.cur.dl) : r.next.m - r.cur.go, m = Math.max(0, by - r.m); return { m, t: `${r.next.t} ${r.next.n} 전까지 ${dur(m)}`, auto: 1 } }
+    if (r.live && r.cur && r.next) { const by = (r.cur.dl ? C.mins(r.cur.dl) : r.next.m) - r.cur.go, m = Math.max(0, by - r.m); return { m, t: `${r.next.t} ${r.next.n} 전까지 ${dur(m)}`, auto: 1 } }
     if (r.live && !r.next) return { m: 90, t: '오늘 남은 일정이 없어 1시간 30분으로 계산' }; return { m: 60, t: '여행 전이라 1시간으로 계산' };
   }
   const when = () => { const r = ref(); return r.live ? { day: r.day, m: r.m } : { day: N.step.day, m: Math.min(N.step.m + N.step.stay, 1439) } };
