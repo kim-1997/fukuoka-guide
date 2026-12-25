@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FUKUOKA TRIP</title>
+<meta name="description" content="둘이서 보는 후쿠오카 여행 안내, 12월 31일부터 1월 4일까지">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="FUKUOKA TRIP">
+<meta property="og:description" content="둘이서 보는 후쿠오카 여행 안내">
+<meta name="theme-color" content="#f3f6f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101a1b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="후쿠오카">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="bar" role="status"></div>
+<div id="mapwrap" hidden><div id="map" aria-label="지도"></div><div id="mapui"></div></div>
+<main id="view" tabindex="-1"></main>
+<nav id="tabs" aria-label="주요 화면"></nav>
+<dialog id="sheet" aria-label="상세 정보"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" defer></script>
+<script src="config.js" defer></script>
+<script src="data.js" defer></script>
+<script src="poi.js" defer></script>
+<script src="core.js" defer></script>
+<script src="sync.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
