@@ -51,7 +51,7 @@
   function dinner(s) {
     const k = 'n' + s.id, op = ui.has(k);
     let h = `${ui.has('s' + s.id) ? '' : `<p class="sm" style="margin-top:8px">${esc(s.d)}</p>`}<div class="nearby"><button data-a="tog" data-k="${k}" aria-expanded="${op}"><span class="one"><b>저녁 후보 ${s.rec.length}곳</b></span><span aria-hidden="true">${op ? '접기' : '보기'}</span></button>`;
-    if (op) for (const f of s.foods ? s.foods : s.light ? ['우동', '소바'] : ['모츠나베', '돈까스', '스시', '야끼니쿠']) { const L = s.rec.filter(r => PID[r.id].food === f); h += `<p class="tier t1">${f}</p>${L.map(r => dinnerCard(r, s)).join('') || '<p class="sm mut">영업이 확인된 곳이 없습니다.</p>'}` }
+    if (op) for (const [f, L] of s.groups ? s.groups.map(([n, ids]) => [n, s.rec.filter(r => ids.includes(r.id))]) : (s.foods ? s.foods : s.light ? ['우동', '소바'] : ['모츠나베', '돈까스', '스시', '야끼니쿠']).map(n => [n, s.rec.filter(r => PID[r.id].food === n)])) { h += `<p class="tier t1">${f}</p>${L.map(r => dinnerCard(r, s)).join('') || '<p class="sm mut">영업이 확인된 곳이 없습니다.</p>'}` }
     return h + '</div>';
   }
   function recs(s) {
