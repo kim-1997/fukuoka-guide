@@ -56,6 +56,12 @@
   }
   function recs(s) {
     if (s.din) return dinner(s);
+    if (s.groups && s.rec.length) {
+      const k = 'n' + s.id, op = ui.has(k);
+      let g = `<div class="nearby"><button data-a="tog" data-k="${k}" aria-expanded="${op}"><span class="one"><i>✨ 추천·후보</i><b>${esc(PID[s.groups[0][1][0]].n)}</b>${s.rec.length > 1 ? `<i>외 ${s.rec.length - 1}곳</i>` : ''}</span><span aria-hidden="true">${op ? '접기' : '보기'}</span></button>`;
+      if (op) for (const [name, ids] of s.groups) g += `<p class="tier t1">${name}</p>` + s.rec.filter(r => ids.includes(r.id)).map(r => recCard(r, s)).join('');
+      return g + '</div>';
+    } // s.groups && !s.din
     if (!s.rec.length) return ''; const tier = r => isClosed(r, s) ? 3 : r.tier, good = s.rec.filter(r => tier(r) < 3).sort((a, b) => a.tier - b.tier), out = s.rec.filter(r => tier(r) === 3), k = 'n' + s.id, op = ui.has(k);
     if (!good.length) return '';
     let h = `<div class="nearby"><button data-a="tog" data-k="${k}" aria-expanded="${op}"><span class="one">${op ? '이 근처에 이런 곳도 있어요 ✨' : `<i>✨ 근처 추천</i><b>${esc(PID[good[0].id].n)}</b>${good.length > 1 ? `<i>외 ${good.length - 1}곳</i>` : ''}`}</span><span aria-hidden="true">${op ? '접기' : '보기'}</span></button>`;
