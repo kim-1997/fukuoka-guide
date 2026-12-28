@@ -41,7 +41,7 @@
   const howLine = s => s.how ? `<span class="how"><b>↓ 다음 장소 「${esc(nextName(s))}」까지 가는 법</b> ${esc(s.how)}</span>` : '';
   function dinnerCard(r, s) {
     const p = PID[r.id], h = p.h[s.day], end = C.mins(h.slice(-5)), tight = s.light ? end - s.m < 45 : end - s.m - r.w < 60;
-    return `<div class="pl"><h4>${esc(p.n)}</h4><p class="meta">${h.replace('-', '~')} · 걸어서 ${r.w}분(추정)</p><p>${esc(p.one)}. ${esc(p.why)}.</p>${p.chk && s.day === 0 ? '<div class="warn">12/31에 여는지는 확인하지 못했습니다. 위 시간은 평소 시간입니다.</div>' : ''}${tight ? `<div class="warn">${s.t}에 가면 빠듯합니다. ${h.slice(-5)}에 끝나니 더 일찍 가세요.</div>` : ''}<p class="sm mut" style="margin-top:6px">${esc(p.note)}</p><div class="row"><button class="btn g s" data-a="place" data-id="${r.id}" data-s="${s.id}">상세 정보</button><button class="btn g s" data-a="pmap" data-id="${r.id}" data-s="${s.id}">지도에서 보기</button></div></div>`;
+    return `<div class="pl"><h4>${esc(p.n)}</h4><p class="meta">${h === '?' ? '시간 확인 필요' : h.replace('-', '~')} · 걸어서 ${r.w}분(추정)</p><p>${esc(p.one)}. ${esc(p.why)}.</p>${p.chk && s.day === 0 ? '<div class="warn">12/31에 여는지는 확인하지 못했습니다. 위 시간은 평소 시간입니다.</div>' : ''}${tight ? `<div class="warn">${s.t}에 가면 빠듯합니다. ${h.slice(-5)}에 끝나니 더 일찍 가세요.</div>` : ''}<p class="sm mut" style="margin-top:6px">${esc(p.note)}</p><div class="row"><button class="btn g s" data-a="place" data-id="${r.id}" data-s="${s.id}">상세 정보</button><button class="btn g s" data-a="pmap" data-id="${r.id}" data-s="${s.id}">지도에서 보기</button></div></div>`;
   }
   function dinner(s) {
     const k = 'n' + s.id, op = ui.has(k);
@@ -235,7 +235,7 @@
     view.innerHTML = `<h1>유후인 하루</h1><p class="mut" style="margin-top:6px">역에서 호수까지 올라갔다가, 같은 길로 천천히 내려와 버스를 탑니다. 편도 걷기 약 20분.</p>${legend}
     <div class="ret"><span class="sm">하카타로 돌아가는 버스</span><b>16:10까지 역 앞 버스센터</b><p>16:30 출발. 15:10에는 역 쪽으로 걷기 시작하세요. 이 버스를 놓치면 19:00 저녁도 늦습니다.</p>${live && m > 0 ? `<p style="margin-top:8px"><b style="font-size:20px">타는 곳 도착까지 ${dur(m)}</b></p>` : ''}</div><div class="row f"><a class="btn" href="${C.gdir([33.262612, 131.355126], '由布院駅前バスセンター')}" ${ext}>버스센터 길찾기</a><button class="btn g" data-a="near" data-s="1-6">주변 대안 찾기</button></div>
     <h2>걷는 순서</h2><ol class="tl">${L0.map((s, i) => `<li class="st ${s.s}"><span class="tm num">${s.t}</span><div class="bd"><b style="font-size:17px">${i + 1}. ${esc(s.n)}</b><p class="sm mut">${dur(s.stay)} 머물기</p>${hrLine(s)}<p style="font-size:15px;margin-top:4px">${esc(s.d)}</p>${s.st ? `<p class="sm mut" style="margin-top:4px">${esc(s.st)}</p>` : ''}</div></li>${i < L0.length - 1 && s.go ? `<li class="mv"><span></span><span>${s.by} ${dur(s.go)}${howLine(s)}</span></li>` : ''}`).join('')}</ol>
-    <h2>들를 만한 곳</h2><p class="sm mut">1/1에 여는 것이 공식 확인된 곳은 스누피 차야와 COMICO 미술관입니다. 나머지는 열려 있으면 들르세요.</p>${Object.keys(G).map(c => { const X = all.filter(([id]) => PID[id].c === c); return X.length ? `<h3 style="margin-top:20px">${G[c]}</h3>${X.map(([id, s]) => recCard(s.rec.find(r => r.id === id), s)).join('')}` : '' }).join('')}
+    <h2>들를 만한 곳</h2><p class="sm mut">1/1에 여는 것이 공식 확인된 곳은 스누피 차야, 쿠쿠치, COMICO 미술관입니다. 나머지는 열려 있으면 들르세요.</p>${Object.keys(G).map(c => { const X = all.filter(([id]) => PID[id].c === c); return X.length ? `<h3 style="margin-top:20px">${G[c]}</h3>${X.map(([id, s]) => recCard(s.rec.find(r => r.id === id), s)).join('')}` : '' }).join('')}
     <h2>기념품</h2><p>꿀 가게 하나노미치와 간장 가게 쇼유야 본점이 상점회 안내에 연중무휴로 적혀 있습니다. 올해 1/1 영업은 확정이 아닙니다.</p>`;
     $('#mapui').innerHTML = ''; if (mapOn('half')) fit(drawDay(1, true));
   }
