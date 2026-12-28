@@ -36,7 +36,19 @@
     <div class="row"><button class="btn g s" data-a="place" data-id="${r.id}" data-s="${s.id}">상세 정보</button><button class="btn g s" data-a="pmap" data-id="${r.id}" data-s="${s.id}">지도에서 보기</button>${closed ? '' : `<button class="btn g s" data-a="add" data-id="${r.id}" data-s="${s.id}">일정에 추가</button>`}</div></div>`;
   }
   const isClosed = (r, s) => C.open(PID[r.id], s.day, r.pos === 'b' ? s.m : s.m + s.stay).s === 'closed';
+  // 저녁은 정해 두지 않고, 음식 종류별로 그날 영업이 확인된 후보만 보여 준다
+  function dinnerCard(r, s) {
+    const p = PID[r.id], h = p.h[s.day], end = C.mins(h.slice(-5)), tight = s.light ? end - s.m < 45 : end - s.m - r.w < 60;
+    return `<div class="pl"><h4>${esc(p.n)}</h4><p class="meta">${h.replace('-', '~')} · 걸어서 ${r.w}분(추정)</p><p>${esc(p.one)}. ${esc(p.why)}.</p>${tight ? `<div class="warn">${s.t}에 가면 빠듯합니다. ${h.slice(-5)}에 끝나니 더 일찍 가세요.</div>` : ''}<p class="sm mut" style="margin-top:6px">${esc(p.note)}</p><div class="row"><button class="btn g s" data-a="place" data-id="${r.id}" data-s="${s.id}">상세 정보</button><button class="btn g s" data-a="pmap" data-id="${r.id}" data-s="${s.id}">지도에서 보기</button></div></div>`;
+  }
+  function dinner(s) {
+    const k = 'n' + s.id, op = ui.has(k);
+    let h = `${ui.has('s' + s.id) ? '' : `<p class="sm" style="margin-top:8px">${esc(s.d)}</p>`}<div class="nearby"><button data-a="tog" data-k="${k}" aria-expanded="${op}"><span class="one"><b>저녁 후보 ${s.rec.length}곳</b></span><span aria-hidden="true">${op ? '접기' : '보기'}</span></button>`;
+    if (op) for (const f of s.light ? ['우동', '소바'] : ['모츠나베', '돈까스', '스시', '야끼니쿠']) { const L = s.rec.filter(r => PID[r.id].food === f); h += `<p class="tier t1">${f}</p>${L.map(r => dinnerCard(r, s)).join('') || '<p class="sm mut">영업이 확인된 곳이 없습니다.</p>'}` }
+    return h + '</div>';
+  }
   function recs(s) {
+    if (s.din) return dinner(s);
     if (!s.rec.length) return ''; const tier = r => isClosed(r, s) ? 3 : r.tier, good = s.rec.filter(r => tier(r) < 3).sort((a, b) => a.tier - b.tier), out = s.rec.filter(r => tier(r) === 3), k = 'n' + s.id, op = ui.has(k);
     if (!good.length) return '';
     let h = `<div class="nearby"><button data-a="tog" data-k="${k}" aria-expanded="${op}"><span class="one">${op ? '이 근처에 이런 곳도 있어요 ✨' : `<i>✨ 근처 추천</i><b>${esc(PID[good[0].id].n)}</b>${good.length > 1 ? `<i>외 ${good.length - 1}곳</i>` : ''}`}</span><span aria-hidden="true">${op ? '접기' : '보기'}</span></button>`;
@@ -44,10 +56,12 @@
     return h + '</div>';
   }
   const ui = new Set();
+  // 그날 영업시간 한 줄. 확인 못 한 것은 색을 달리한다
+  const hrLine = s => s.hr ? `<p class="hr${s.hr.includes('확인 필요') ? ' q' : ''}">🕒 <b>${days[s.day].d}</b> ${esc(s.hr)}</p>` : '';
   function stepHtml(s, on) {
     const k = 's' + s.id, op = ui.has(k), dn = S.done[s.id], g = C.gap(s);
     const row = (t, v) => v ? `<dt>${t}</dt><dd>${v}</dd>` : '';
-    return `<li class="st ${s.s} ${on ? 'on' : ''} ${dn ? 'dn' : ''}" id="i${s.id}"><span class="tm num">${s.t}</span><div class="bd"><button class="nm" data-a="tog" data-k="${k}" aria-expanded="${op}">${esc(s.n)}</button><div class="tags">${on ? '<span class="tag need">지금</span>' : ''}${tag(s.s)}</div>
+    return `<li class="st ${s.s} ${on ? 'on' : ''} ${dn ? 'dn' : ''}" id="i${s.id}"><span class="tm num">${s.t}</span><div class="bd"><button class="nm" data-a="tog" data-k="${k}" aria-expanded="${op}">${esc(s.n)}</button><div class="tags">${on ? '<span class="tag need">지금</span>' : ''}${tag(s.s)}</div>${hrLine(s)}
     <p class="sm mut">${esc(s.goal || '')}${s.stay ? ` · ${dur(s.stay)}${/^직행버스|^유후인호|행 버스$|^제주항공/.test(s.n) ? ' 이동' : ' 머물기'}` : ''}${s.c ? ` · 1인&nbsp;약&nbsp;${yen(s.c)}` : ''}</p>${s.dl ? `<p class="sm" style="font-weight:700;color:var(--tori)">${s.dl}까지 버스 타는 곳에 도착</p>` : ''}
     ${op ? `<dl class="more">${row('가는 이유와 즐길 것', esc([s.why, s.d].filter(Boolean).join(' ')))}${row('추천 메뉴', esc(s.order || ''))}${row('맥주', esc(s.beer || ''))}${row('분위기', esc(s.vibe || ''))}${row('사진 찍기 좋은 곳', esc(s.photo || ''))}${row('예상 비용', s.c ? `1인 약 ${yen(s.c)}(약 ${(Math.round(s.c * T.rate / 1e4) * 100).toLocaleString()}원)` : '')}${row('알아둘 점', esc(s.st || ''))}${row('예약', esc(s.res || ''))}${row('가는 방법', esc(s.mv || ''))}${row('주소', s.addr ? esc(s.addr) + ` <button class="sm" style="color:var(--pine);text-decoration:underline;min-height:44px" data-a="copy" data-v="${esc(s.addr)}">복사</button>` : '')}${row('이어서 가기', esc(s.second || ''))}</dl>` : ''}
     ${s.warn && op ? `<div class="warn">${esc(s.warn)} <a href="${T.taxLink}" ${ext}>관광청 안내</a></div>` : ''}
@@ -156,7 +170,10 @@
   function drawDay(i, only) { // only: 유후인만
     const d = days[i], pts = [], gr = {}, ok = s => !only || s.p[1] > 131; d.steps.filter(ok).forEach(s => { const k = s.p.join(); (gr[k] = gr[k] || []).push(s) });
     const seen = new Set(); d.steps.forEach(s => (s.r || []).forEach(k => { const g = T.legs[k]; if (!g || seen.has(k) || only && g.l.some(p => p[1] < 131.3)) return; seen.add(k); L.polyline(g.l, { color: '#fff', weight: 8, opacity: .85 }).addTo(lay); L.polyline(g.l, { color: COL[g.m], weight: 4.5, dashArray: g.m === 'foot' ? '1 8' : null, lineCap: 'round' }).addTo(lay); if (g.m !== 'hwy') pts.push(...g.l) }));
-    Object.values(gr).forEach(L0 => { const s = L0[0]; if (!(i === 1 && !only && s.p[1] > 131)) pts.push(s.p); L.marker(s.p, { icon: icon(L0.map(x => only ? x.k - 2 : x.k + 1).join('·'), L0.some(x => x.s === 'book') ? 'book' : ''), title: s.n, zIndexOffset: 500 }).addTo(lay).on('click', () => stepCard(L0)) });
+    const isHotel = x => x.at === 'hotel', H = T.hotel;
+    // 숙소는 번호 핀 대신 전용 표시 하나로. 그날 숙소 일정이 있으면 누를 때 함께 보여 준다
+    if (!only) { const hs = d.steps.filter(isHotel); L.marker([H.lat, H.lon], { icon: icon('🏠 숙소', 'hotel'), title: '숙소 · ' + H.name, zIndexOffset: 800 }).addTo(lay).on('click', () => hs.length ? stepCard(hs) : card(`<h3>🏠 ${esc(H.name)}</h3><p class="sm mut">${esc(H.note)}</p><p class="sm" lang="ja">${esc(H.addr)}</p>`)); pts.push([H.lat, H.lon]) }
+    Object.values(gr).forEach(L0 => { const s = L0[0]; if (isHotel(s)) return; if (!(i === 1 && !only && s.p[1] > 131)) pts.push(s.p); L.marker(s.p, { icon: icon(L0.map(x => only ? x.k - 2 : x.k + 1).join('·'), L0.some(x => x.s === 'book') ? 'book' : ''), title: s.n, zIndexOffset: 500 }).addTo(lay).on('click', () => stepCard(L0)) });
     Object.values(S.temp).filter(t => byId[t.after] && byId[t.after].day === i && (!only || t.p[1] > 131)).forEach(t => { pts.push(t.p); L.marker(t.p, { icon: icon('임시', 'tp'), title: t.n }).addTo(lay).on('click', () => place(t.pid, t.after)) });
     if (M.spots || only) { const u = new Map(); d.steps.filter(ok).forEach(s => s.rec.forEach(r => { if (r.tier < 3 && !u.has(r.id)) u.set(r.id, s) })); u.forEach((s, id) => { const p = PID[id]; if (p.p[1] > 131 === !!(s.p[1] > 131)) L.marker(p.p, { icon: icon(CAT[p.c][0], 'sp'), title: p.n }).addTo(lay).on('click', () => place(id, s.id)) }) }
     return pts;
@@ -180,7 +197,7 @@
     const L0 = days[1].steps.slice(3, 9), n = C.now(), live = n.date === days[1].iso, m = 16 * 60 + 10 - n.m, all = [...new Map(L0.flatMap(s => s.rec.filter(r => r.tier < 3).map(r => [r.id, s]))).entries()], G = { sweet: '먹거리와 디저트', cafe: '쉬기 좋은 카페', culture: '문화·체험', sight: '사진 명소' };
     view.innerHTML = `<h1>유후인 하루</h1><p class="mut" style="margin-top:6px">역에서 호수까지 올라갔다가, 같은 길로 천천히 내려와 버스를 탑니다. 편도 걷기 약 20분.</p>${legend}
     <div class="ret"><span class="sm">하카타로 돌아가는 버스</span><b>16:10까지 역 앞 버스센터</b><p>16:30 출발. 15:10에는 역 쪽으로 걷기 시작하세요. 이 버스를 놓치면 19:00 저녁도 늦습니다.</p>${live && m > 0 ? `<p style="margin-top:8px"><b style="font-size:20px">타는 곳 도착까지 ${dur(m)}</b></p>` : ''}</div><div class="row f"><a class="btn" href="${C.gdir([33.262612, 131.355126], '由布院駅前バスセンター')}" ${ext}>버스센터 길찾기</a><button class="btn g" data-a="near" data-s="1-6">주변 대안 찾기</button></div>
-    <h2>걷는 순서</h2><ol class="tl">${L0.map((s, i) => `<li class="st ${s.s}"><span class="tm num">${s.t}</span><div class="bd"><b style="font-size:17px">${i + 1}. ${esc(s.n)}</b><p class="sm mut">${s.k === 8 ? '' : dur(s.stay) + ' 머물기'}</p><p style="font-size:15px;margin-top:4px">${esc(s.d)}</p>${s.st ? `<p class="sm mut" style="margin-top:4px">${esc(s.st)}</p>` : ''}</div></li>${s.k < 8 && s.go ? `<li class="mv"><span></span><span>${s.by} ${dur(s.go)}</span></li>` : ''}`).join('')}</ol>
+    <h2>걷는 순서</h2><ol class="tl">${L0.map((s, i) => `<li class="st ${s.s}"><span class="tm num">${s.t}</span><div class="bd"><b style="font-size:17px">${i + 1}. ${esc(s.n)}</b><p class="sm mut">${s.k === 8 ? '' : dur(s.stay) + ' 머물기'}</p>${hrLine(s)}<p style="font-size:15px;margin-top:4px">${esc(s.d)}</p>${s.st ? `<p class="sm mut" style="margin-top:4px">${esc(s.st)}</p>` : ''}</div></li>${s.k < 8 && s.go ? `<li class="mv"><span></span><span>${s.by} ${dur(s.go)}</span></li>` : ''}`).join('')}</ol>
     <h2>들를 만한 곳</h2><p class="sm mut">1/1에 여는 것이 공식 확인된 곳은 스누피 차야와 COMICO 미술관입니다. 나머지는 열려 있으면 들르세요.</p>${Object.keys(G).map(c => { const X = all.filter(([id]) => PID[id].c === c); return X.length ? `<h3 style="margin-top:20px">${G[c]}</h3>${X.map(([id, s]) => recCard(s.rec.find(r => r.id === id), s)).join('')}` : '' }).join('')}
     <h2>기념품</h2><p>꿀 가게 하나노미치와 간장 가게 쇼유야 본점이 상점회 안내에 연중무휴로 적혀 있습니다. 올해 1/1 영업은 확정이 아닙니다.</p>`;
     $('#mapui').innerHTML = ''; if (mapOn('half')) fit(drawDay(1, true));
