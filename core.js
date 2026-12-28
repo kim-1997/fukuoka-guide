@@ -18,7 +18,7 @@
 
   /* 저장 */
   const KEY = 'fk2:v1'; let st; try { st = JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { st = {} }
-  const S = Object.assign({ done: {}, fav: {}, temp: {}, memo: '' }, st), subs = [];
+  const S = Object.assign({ done: {}, fav: {}, temp: {}, spend: {}, memo: '' }, st), subs = [];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { /* 저장이 막힌 브라우저: 켜 둔 동안만 유지 */ } };
   function put(part, id, v, remote) { if (v == null) delete S[part][id]; else S[part][id] = v; save(); subs.forEach(f => f(part, id, v, !!remote)) }
 

@@ -1,7 +1,7 @@
-/* 두 사람 동기화. 공유 코드를 아는 휴대폰끼리만 방문 완료·즐겨찾기·임시 일정을 주고받는다.
+/* 두 사람 동기화. 공유 코드를 아는 휴대폰끼리만 방문 완료·즐겨찾기·임시 일정·쓴 돈을 주고받는다.
    서버 함수는 trip_get / trip_put 두 개뿐이고 표는 직접 읽을 수 없다. 못 보낸 변화는 쌓아 두었다가 보낸다 */
 (function () {
-  const C = window.C, F = window.CFG || {}, KEY = 'fk2:sync', PRE = 'g2/', PARTS = ['done', 'fav', 'temp'];
+  const C = window.C, F = window.CFG || {}, KEY = 'fk2:sync', PRE = 'g2/', PARTS = ['done', 'fav', 'temp', 'spend'];
   let st; try { st = JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { st = {} } st = Object.assign({ room: '', q: [] }, st);
   let since = '1970-01-01T00:00:00Z', busy = 0, first = true, state = st.room ? 'connect' : 'off', lastOk = 0; const subs = [];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)) } catch (e) { /* 저장 불가 */ } }, enabled = !!(F.url && F.key);
