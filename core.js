@@ -1,6 +1,9 @@
 /* 계산과 저장: 시각, 영업 여부, 걷는 시간, 일정 여유 */
 (function () {
-  const T = window.TRIP, days = T.days, steps = days.flatMap((d, i) => d.steps.map((s, k) => Object.assign(s, { day: i, k })));
+  const T = window.TRIP;
+  // 일정안 B(지역별): 1/2·1/3만 바꿔 끼운다. 고른 안은 이 기기에만 저장
+  try { if (localStorage.getItem('fk2:plan') === 'B' && T.planB) Object.entries(T.planB).forEach(([i, d]) => { T.days[i] = d }) } catch (e) { }
+  const days = T.days, steps = days.flatMap((d, i) => d.steps.map((s, k) => Object.assign(s, { day: i, k })));
   const byId = Object.fromEntries(steps.map(s => [s.id, s])), mins = t => +t.slice(0, 2) * 60 + +t.slice(3);
   const hm = m => { m = Math.round(m); const d = m >= 1440 ? '다음 날 ' : ''; m = (m + 1440) % 1440; return d + String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') };
   const dur = m => { m = Math.round(m); return m >= 60 ? `${m / 60 | 0}시간${m % 60 ? ' ' + m % 60 + '분' : ''}` : m + '분' };
