@@ -65,10 +65,13 @@
   const ui = new Set();
   // 그날 영업시간 한 줄. 확인 못 한 것은 색을 달리한다
   const hrLine = s => s.hr ? `<p class="hr${s.hr.includes('확인 필요') ? ' q' : ''}">🕒 <b>${days[s.day].d}</b> ${esc(s.hr)}</p>` : '';
+  // 먹는 게 1순위라 일정표에서 밥과 카페·간식을 눈에 띄게
+  const eat = s => /^(아침|점심|저녁)|이치란|수속과 아침/.test(s.n) ? ['meal', '🍽 식사'] : /카페|커피|간식|패밀리마트|포장마차|이모야|애플파이|편의점 음식/.test(s.n) ? ['snack', '☕ 카페·간식'] : null;
   function stepHtml(s, on) {
     const k = 's' + s.id, op = ui.has(k), dn = S.done[s.id], g = C.gap(s);
     const row = (t, v) => v ? `<dt>${t}</dt><dd>${v}</dd>` : '';
-    return `<li class="st ${s.s} ${on ? 'on' : ''} ${dn ? 'dn' : ''}" id="i${s.id}"><span class="tm num">${s.t}</span><div class="bd"><button class="nm" data-a="tog" data-k="${k}" aria-expanded="${op}">${esc(s.n)}</button><div class="tags">${on ? '<span class="tag need">지금</span>' : ''}${tag(s.s)}</div>${hrLine(s)}
+    const e = eat(s);
+    return `<li class="st ${s.s} ${on ? 'on' : ''} ${dn ? 'dn' : ''} ${e ? e[0] : ''}" id="i${s.id}"><span class="tm num">${s.t}</span><div class="bd">${e ? `<span class="eat">${e[1]}</span>` : ''}<button class="nm" data-a="tog" data-k="${k}" aria-expanded="${op}">${esc(s.n)}</button><div class="tags">${on ? '<span class="tag need">지금</span>' : ''}${tag(s.s)}</div>${hrLine(s)}
     <p class="sm mut">${esc(s.goal || '')}${s.stay ? ` · ${dur(s.stay)}${/^직행버스|^유후인호|행 버스$|^제주항공/.test(s.n) ? ' 이동' : ' 머물기'}` : ''}${s.c ? ` · 1인&nbsp;약&nbsp;${yen(s.c)}` : ''}</p>${s.dl ? `<p class="sm" style="font-weight:700;color:var(--tori)">${s.dl}까지 버스 타는 곳에 도착</p>` : ''}
     ${op ? `<dl class="more">${row('가는 이유와 즐길 것', esc([s.why, s.d].filter(Boolean).join(' ')))}${row('추천 메뉴', esc(s.order || ''))}${row('맥주', esc(s.beer || ''))}${row('분위기', esc(s.vibe || ''))}${row('사진 찍기 좋은 곳', esc(s.photo || ''))}${row('예상 비용', s.c ? `1인 약 ${yen(s.c)}(약 ${(Math.round(s.c * T.rate / 1e4) * 100).toLocaleString()}원)` : '')}${row('알아둘 점', esc(s.st || ''))}${row('예약', esc(s.res || ''))}${row('가는 방법', esc(s.mv || ''))}${row('주소', s.addr ? esc(s.addr) + ` <button class="sm" style="color:var(--pine);text-decoration:underline;min-height:44px" data-a="copy" data-v="${esc(s.addr)}">복사</button>` : '')}${row('이어서 가기', esc(s.second || ''))}</dl>` : ''}
     ${s.warn && op ? `<div class="warn">${esc(s.warn)} <a href="${T.taxLink}" ${ext}>관광청 안내</a></div>` : ''}
@@ -227,7 +230,7 @@
     view.innerHTML = ''; M.pick = false; const allD = i < 0; M.d = i;
     $('#mapui').innerHTML = `<div class="mtop"><div class="days"><button class="chip" data-a="md" data-v="0" aria-pressed="${allD}">전체</button>${days.map((d, k) => `<button class="chip" data-a="md" data-v="${k + 1}" aria-pressed="${k === i}">${allD ? `<i class="dot" style="background:${DAYCOL[k]}"></i>` : ''}${k + 1}일차</button>`).join('')}</div>${planPick()}</div><div class="mbtn"><button data-a="lg">선 색 안내</button><button data-a="spots" aria-pressed="${M.spots}">추천 장소</button>${i === 1 ? '<button data-a="yfit">유후인만 보기</button>' : ''}<button data-a="mynext">내 위치 → 다음 장소</button></div>`;
     if (!mapOn()) return; let pts = []; (allD ? days.map((_, k) => k) : [i]).forEach(k => pts.push(...drawDay(k, false, !allD, allD ? DAYCOL[k] : '')));
-    if (!allD) $('#mapui').insertAdjacentHTML('beforeend', `<ol class="mstrip" aria-label="${i + 1}일차 일정 순서">${days[i].steps.map(x => `<li><button data-a="mstep" data-s="${x.id}"><i>${x.k + 1}</i><b class="num">${x.t}</b><span>${esc(x.n.replace(/\s*\(.*?\)/g, ''))}</span>${x.next && x.go ? `<small>다음까지 ${esc(x.by.replace('고속버스 + ', ''))} ${dur(x.go)}</small>` : ''}</button></li>`).join('')}</ol>`);
+    if (!allD) $('#mapui').insertAdjacentHTML('beforeend', `<ol class="mstrip" aria-label="${i + 1}일차 일정 순서">${days[i].steps.map(x => `<li class="${eat(x) ? eat(x)[0] : ''}"><button data-a="mstep" data-s="${x.id}"><i>${x.k + 1}</i><b class="num">${x.t}</b><span>${esc(x.n.replace(/\s*\(.*?\)/g, ''))}</span>${x.next && x.go ? `<small>다음까지 ${esc(x.by.replace('고속버스 + ', ''))} ${dur(x.go)}</small>` : ''}</button></li>`).join('')}</ol>`);
     const s = byId[focus]; if (s) { map.setView(s.p, 16, { animate: false }); stepCard([s]) } else { const town = days[i] && days[i].steps.map(x => x.p).concat([[T.hotel.lat, T.hotel.lon]]).filter(p => p[1] < 130.432); fit(allD ? pts.filter(p => p[1] < 130.432) : town && town.length ? town : pts, !allD) }
     setTimeout(tidy, 60);
   }
