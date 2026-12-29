@@ -107,9 +107,6 @@ details{border-bottom:1px solid var(--line)}summary{padding:14px 28px 14px 0;fon
 .pin.eatrec,.mstrip .eatrec i{background:#ffd23f;color:#17282b}.mstrip .eatrec button{background:#fff5cc}
 .pin.eatunk,.mstrip .eatunk i{background:#7b46c2;color:#fff}.mstrip .eatunk button{background:#f1e8fc}.mstrip .eatunk small{color:#6a34b3}
 .pin.eatoff,.mstrip .eatoff i{background:#8a9496;color:#fff}.mstrip .eatoff button{background:#eef0f0}.mstrip .eatoff small{color:#5f696b}
-/* 골라줘 */
-.pkq{display:flex;flex-wrap:wrap;gap:6px}.pkq .chip[aria-pressed=true]{background:#14292b;border-color:#14292b;color:#fff;font-weight:700}
-.pkr{margin-top:18px}.pkc{border:1.5px solid #d5dedb;border-radius:14px;padding:12px;margin:8px 0}.pkc.top{border-color:#e3b200;background:#fffbe8}.pkc .unkt{color:#6a34b3;font-weight:700}
 /* 지도는 비워 두고, 목록·메뉴는 눌러야 나옴 */
 #mapfold{position:absolute;inset:auto 0 24px;z-index:2;display:flex;justify-content:space-between;padding:0 10px;pointer-events:none}
 #mapfold button{pointer-events:auto;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--sf);color:var(--ink);box-shadow:0 1px 6px #0004;font:700 14.5px inherit;font-family:inherit;cursor:pointer;visibility:hidden}

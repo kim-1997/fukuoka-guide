@@ -291,7 +291,7 @@
   function mapTabs(cur, sub = '') {
     const b = (v, t, cls = '', dot = '') => `<button class="mtab ${cls}" data-a="md" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${dot}${t}</button>`;
     const bar = b(0, '전체') + days.map((d, k) => b(k + 1, `${k + 1}일`, 'day', cur === 0 ? `<i class="dot" style="background:${DAYCOL[k]}"></i>` : '')).join('');
-    return `<div class="mtop"><nav class="mbar" aria-label="날짜">${bar}</nav><div class="mbar two">${b('ny', '🎆 새해맞이')}${b('eat', '🍽 점심·저녁')}<button class="mtab" data-a="pk">🤔 골라줘</button></div>${sub}</div>`;
+    return `<div class="mtop"><nav class="mbar" aria-label="날짜">${bar}</nav><div class="mbar two">${b('ny', '🎆 새해맞이')}${b('eat', '🍽 점심·저녁')}</div>${sub}</div>`;
   }
   function mealGrid(list, id) {
     const cell = (d, w) => { const x = list.find(m => m.d === d && m.s.n.startsWith(w)); return x ? `<button class="mcell" data-a="md" data-v="eat/${x.s.id}" aria-pressed="${x.s.id === id}" aria-label="${d.d} ${w}">${w}</button>` : '<span></span>' };
@@ -379,48 +379,8 @@
     if (keep) scrollTo(0, y); else if (!(p === 'plan' && b)) scrollTo(0, 0); lastHash = location.hash;
   }
   const again = () => { const p = (location.hash || '#/').split('/')[1]; if (p !== 'map' && p !== 'yufuin' && p !== 'near') render(true) };
-  /* 골라줘: 몇 가지를 물어보고 후보 안에서만 골라 줌. 가격·평점은 적어 둔 글에 있는 것만 쓰고, 없으면 「정보 없음」 */
-  const PK = { t: null, near: 0, cost: 0, taste: 0, wait: 0, mood: 0, ny: {} };
-  const MOOD = [['old', '오래된 노포', /노포|19\d\d년|\d0년 넘은|창업/], ['view', '경치 좋은 곳', /전망|야경|호수|호숫가|큰 창|루프톱/], ['cheap', '캐주얼·가성비', /가성비|저렴|싸고|캐주얼/], ['insta', '인스타 화제', /인스타 추천|인스타에 나온/], ['solo', '체인 말고 개인 가게', /개인/]];
-  const facts = p => { const t = [p.one, p.why, p.note, p.n].join(' '), y = t.match(/([\d,]{3,6})(?:\s*~\s*[\d,]+)?엔(?! 추가)/), r = t.match(/타베로그\s*(?:약\s*)?([34]\.\d+)/); return { y: y ? +y[1].replace(/,/g, '') : null, r: r ? +r[1] : null, line: /줄이|줄 서/.test(t), resv: /예약 (가능|권장|필수)|좌석 예약|예약해/.test(t), m: MOOD.filter(x => x[2].test(t)).map(x => x[0]) } };
-  const pkMeals = () => [...meals(), ...cafeDays()].map(x => ({ ...x, w: x.s.n.startsWith('카페') || x.s.id.startsWith('cafe-') ? '카페' : x.s.n.slice(0, 2) })).sort((a, b) => days.indexOf(a.d) - days.indexOf(b.d) || a.s.m - b.s.m);
-  const pkQ = (label, key, opts, cur) => `<h3>${label}</h3><div class="pkq">${opts.map(([v, t]) => `<button class="chip" data-a="pkset" data-k="${key}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${t}</button>`).join('')}</div>`;
-  const NYQ = [['go', '이동은?', [['0', '상관없음'], ['near', '숙소 가까이']]], ['mood', '원하는 분위기는?', [['0', '상관없음'], ['trad', '일본식 새해 참배'], ['light', '화려한 조명·사진'], ['party', '떠들썩한 파티']]], ['warm', '추위는?', [['0', '괜찮음'], ['in', '따뜻한 실내가 좋음']]], ['cost', '비용은?', [['0', '상관없음'], ['free', '꼭 무료']]], ['am', '다음 날 아침은?', [['0', '상관없음'], ['rest', '08:45 버스라 일찍 자고 싶음']]]];
-  const NYS = { B: { go: { near: [3, '숙소에서 지하철 1정거장'] }, mood: { trad: [4, '새해 첫 참배'] }, warm: { in: [0, ''] }, cost: { free: [2, '무료'] }, am: { rest: [3, '다음 날 일정에 무리가 적음'] } }, A: { go: { near: [-2, ''] }, mood: { light: [4, '자정에 타워 「祝 2027」 조명'] }, warm: { in: [-2, ''] }, cost: { free: [2, '밖에서 보면 무료'] }, am: { rest: [-3, ''] } }, C: { go: { near: [2, '쿠시다 신사 가까이'] }, mood: { party: [4, '카운트다운 파티'] }, warm: { in: [3, '실내라 따뜻함'] }, cost: { free: [1, '입장 무료(음료값은 별도일 수 있음)'] }, am: { rest: [0, ''] } } };
-  function pickNy() {
-    const list = T.ny.order.map((k, i) => { let n = (3 - i) / 10; const why = []; NYQ.forEach(([q]) => { const h = (NYS[k][q] || {})[PK.ny[q]]; if (h) { n += h[0]; if (h[0] > 0 && h[1]) why.push(h[1]) } }); return { k, n, why } }).sort((a, b) => b.n - a.n);
-    return NYQ.map(([q, label, o]) => pkQ(label, 'ny.' + q, o, PK.ny[q] || 0)).join('') + '<h2 class="pkr">이게 맞아요</h2>' + list.map((x, i) => { const t = T.ny.themes[x.k]; return `<div class="pkc${i ? '' : ' top'}"><b>${i + 1}. ${esc(t.name)}</b><p class="sm">${esc(x.why.join(' · ') || t.why)}</p>${i ? '' : pcBox(t.pros, t.cons)}<button class="btn s" data-a="nyset" data-v="${x.k}">${x.k === T.ny.pick ? '지금 일정표에 적용됨' : '일정표에 적용'}</button></div>` }).join('');
-  }
-  function pickEat(x) {
-    const cafe = x.w === '카페', E = eatList(x.s);
-    const list = E.list.map((c, k) => {
-      const f = facts(c.p), why = [], miss = []; let n = (c.rec ? 1 : 0) + (c.o.s === 'unk' ? -1 : 1);
-      if (PK.near) { n += 4 * (1 - Math.min(c.km, 2) / 2) } why.push(`${E.prev ? '이전 일정' : '숙소'}에서 ${kmText(c.km)}`);
-      if (PK.cost && !cafe) { if (f.y == null) miss.push('가격'); else if (PK.cost === 'low' ? f.y <= 2000 : PK.cost === 'mid' ? f.y > 2000 && f.y <= 6000 : f.y > 6000) n += 3; else n -= 2 }
-      if (f.y != null) why.push(`약 ${f.y.toLocaleString()}엔부터`);
-      if (PK.taste) { if (f.r == null) miss.push('평점'); else n += (f.r - 3.2) * 8 }
-      if (f.r != null) why.push(`타베로그 약 ${f.r}`);
-      if (PK.wait) { if (f.line) { n -= 3; why.push('줄 설 수 있음') } else if (f.resv) { n += 2; why.push('예약 가능') } else miss.push('대기 시간') }
-      if (PK.mood) { if (f.m.includes(PK.mood)) { n += 4; why.push(MOOD.find(m => m[0] === PK.mood)[1]) } }
-      return { ...c, k, n, why, miss };
-    }).filter(c => c.o.s !== 'closed').sort((a, b) => b.n - a.n || a.km - b.km).slice(0, 3);
-    const moods = MOOD.filter(m => E.list.some(c => facts(c.p).m.includes(m[0])));
-    return pkQ('거리는?', 'near', [[0, '상관없음'], [1, '가까운 곳']], PK.near)
-      + (cafe ? '' : pkQ('가격은? (1인)', 'cost', [[0, '상관없음'], ['low', '2,000엔 이하'], ['mid', '2,000~6,000엔'], ['high', '제대로 먹기']], PK.cost))
-      + pkQ('맛·평판은?', 'taste', [[0, '상관없음'], [1, '평점 높은 곳']], PK.taste)
-      + pkQ('웨이팅은?', 'wait', [[0, '괜찮음'], [1, '기다리기 싫음']], PK.wait)
-      + (moods.length ? pkQ('분위기는?', 'mood', [[0, '상관없음'], ...moods.map(m => [m[0], m[1]])], PK.mood) : '')
-      + '<h2 class="pkr">이게 맞아요</h2>' + list.map((c, i) => `<div class="pkc${i ? '' : ' top'}"><b>${i + 1}. ${esc(c.p.n)}</b><p class="sm">${esc(c.why.join(' · '))}</p><p class="sm ${c.o.s === 'unk' ? 'unkt' : 'mut'}">${c.rec ? '추천' : '후보'} · ${eatState(c)[1]}${c.miss.length ? ` · ${c.miss.join('·')} 정보 없음` : ''}</p>${rvHtml(c.p)}<button class="btn g s" data-a="pkmap" data-s="${x.s.id}" data-k="${c.k}">지도에서 보기</button></div>`).join('') + '<p class="sm mut">가격·평점은 조사해 둔 가게만 있습니다. 웨이팅은 실시간 정보가 아닙니다.</p>';
-  }
-  function pickSheet(keep) {
-    const M2 = pkMeals(), top = sheet.scrollTop;
-    if (!PK.t) PK.t = M.eat && M2.some(x => x.s.id === M.eat) && /eat/.test(location.hash) ? M.eat : /\/ny/.test(location.hash) ? 'ny' : null;
-    const x = M2.find(v => v.s.id === PK.t);
-    openSheet(`<h2>🤔 못 고르겠을 때</h2>${pkQ('무엇을 고를까요?', 't', [['ny', '🎆 새해맞이'], ...M2.map(v => [v.s.id, `${v.d.d} ${v.w}`])], PK.t)}${PK.t === 'ny' ? pickNy() : x ? pickEat(x) : ''}`);
-    if (keep) sheet.scrollTop = top;
-  }
   const act = {
-    tog: e => { const k = e.dataset.k; ui.has(k) ? ui.delete(k) : ui.add(k); render(true) }, close: () => sheet.close(), cardx: () => card(''), fold: e => e.setAttribute('aria-expanded', $('#mapwrap').classList.toggle(e.dataset.v)), pk: () => { PK.t = null; pickSheet() }, pkset: e => { const { k, v } = e.dataset, val = v === '0' ? 0 : v === '1' ? 1 : v; if (k.startsWith('ny.')) PK.ny[k.slice(3)] = val; else { if (k === 't') PK.mood = 0; PK[k] = val } pickSheet(true) }, pkmap: e => { const { s, k } = e.dataset, h = '#/map/eat/' + s; sheet.close(); if (location.hash !== h) location.hash = h; setTimeout(() => eatCard(eatStep(s), +k), 700) }, nyth: e => nyShow(e.dataset.v), nycmp: () => openSheet(`<h2>새해맞이 비교</h2>${T.ny.order.map(k => `<h3>${k === T.ny.order[0] ? '★ ' : ''}${esc(T.ny.themes[k].name)} <small>${T.ny.themes[k].tag}</small></h3>${nyInfo(k)}`).join('')}${nyOut()}`), nyset: e => { try { localStorage.setItem('fk2:ny', e.dataset.v) } catch (x) { } location.hash = '#/plan/1/0-9'; location.reload() }, eatp: e => { const s = eatStep(M.eat), k = +e.dataset.k; if (map) map.setView(eatList(s).list[k].p.p, 16, { animate: false }); eatCard(s, k) }, nyp: e => nyOutShow(+e.dataset.k),
+    tog: e => { const k = e.dataset.k; ui.has(k) ? ui.delete(k) : ui.add(k); render(true) }, close: () => sheet.close(), cardx: () => card(''), fold: e => e.setAttribute('aria-expanded', $('#mapwrap').classList.toggle(e.dataset.v)), nyth: e => nyShow(e.dataset.v), nycmp: () => openSheet(`<h2>새해맞이 비교</h2>${T.ny.order.map(k => `<h3>${k === T.ny.order[0] ? '★ ' : ''}${esc(T.ny.themes[k].name)} <small>${T.ny.themes[k].tag}</small></h3>${nyInfo(k)}`).join('')}${nyOut()}`), nyset: e => { try { localStorage.setItem('fk2:ny', e.dataset.v) } catch (x) { } location.hash = '#/plan/1/0-9'; location.reload() }, eatp: e => { const s = eatStep(M.eat), k = +e.dataset.k; if (map) map.setView(eatList(s).list[k].p.p, 16, { animate: false }); eatCard(s, k) }, nyp: e => nyOutShow(+e.dataset.k),
     done: e => { const i = e.dataset.s; C.put('done', i, S.done[i] ? null : 1) }, fav: e => { const i = e.dataset.id; C.put('fav', i, S.fav[i] ? null : 1); e.textContent = S.fav[i] ? '★ 즐겨찾기' : '☆ 즐겨찾기'; toast(S.fav[i] ? '즐겨찾기에 넣었습니다' : '즐겨찾기에서 뺐습니다') },
     place: e => place(e.dataset.id, e.dataset.s), add: e => add(e.dataset.id, e.dataset.s), judge: e => judge(e.dataset.id, e.dataset.s),
     addok: e => { if (!pend) return; C.put('temp', 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), pend); const s = byId[pend.after]; sheet.close(); toast('임시 일정으로 넣었습니다'); location.hash = `#/plan/${s.day + 1}/${s.id}` },
