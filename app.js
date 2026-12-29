@@ -276,10 +276,11 @@
   }
   /* 점심·저녁 후보 지도: 날짜별 식사 일정의 추천·후보를 거리와 함께 */
   const meals = () => days.flatMap((d, i) => d.steps.filter(s => /^(점심|저녁):/.test(s.n)).map(s => ({ d, i, s })));
+  const openRank = x => x.o.s === 'closed' ? 2 : x.o.s === 'unk' ? 1 : 0;
   function eatList(s) {
-    let prev = days[s.day].steps.filter(x => x.m < s.m).pop(); if (prev && s.rec.every(r => !PID[r.id] || C.dist(prev.p, PID[r.id].p) > 20000)) prev = null; /* 버스로 돌아온 저녁은 숙소 기준 */ const from = prev ? prev.p : [T.hotel.lat, T.hotel.lon];
+    let prev = days[s.day].steps.filter(x => x.m < s.m).pop(); if (prev && s.rec.every(r => !PID[r.id] || C.dist(prev.p, PID[r.id].p) > 20000)) prev = { p: [33.5911, 130.4190], n: '유후인에서 돌아와 내리는 하카타 버스터미널', t: '16:30 버스 도착 후' }; /* 버스로 돌아온 저녁은 내린 곳 기준 */ const from = prev ? prev.p : [T.hotel.lat, T.hotel.lon];
     const main = new Set(s.groups ? s.groups[0][1] : s.rec.filter(r => r.tier === 1).map(r => r.id));
-    return { prev, from, list: s.rec.filter(r => PID[r.id]).map(r => { const p = PID[r.id]; return { p, rec: main.has(r.id), km: C.dist(from, p.p) / 1000, home: C.dist([T.hotel.lat, T.hotel.lon], p.p) / 1000, o: C.open(p, s.day, s.m) } }).sort((a, b) => b.rec - a.rec || a.km - b.km) };
+    return { prev, from, list: s.rec.filter(r => PID[r.id]).map(r => { const p = PID[r.id]; return { p, rec: main.has(r.id), km: C.dist(from, p.p) / 1000, home: C.dist([T.hotel.lat, T.hotel.lon], p.p) / 1000, o: C.open(p, s.day, s.m) } }).sort((a, b) => openRank(a) - openRank(b) || b.rec - a.rec || a.km - b.km) }; /* 영업 확인 → 확인 필요 → 휴무 */
   }
   const eatState = x => x.o.s === 'closed' ? ['bad', '이 시간 휴무'] : x.o.s === 'unk' ? ['unk', '영업 확인 필요'] : ['ok', '영업'];
   const eatCls = x => x.o.s === 'closed' ? 'eatoff' : x.o.s === 'unk' ? 'eatunk' : '';
