@@ -97,3 +97,10 @@ details{border-bottom:1px solid var(--line)}summary{padding:14px 28px 14px 0;fon
 .nyo{border-top:1px solid #d5dedb;padding:8px 0}
 .nyo h4{margin:0;font-size:14.5px}
 .mstrip{cursor:grab;user-select:none}.mstrip button{cursor:pointer}.mstrip.drag,.mstrip.drag button{cursor:grabbing}
+
+.rv{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.rv a,.rv span{display:flex;flex-direction:column;gap:2px;min-width:0;min-height:44px;padding:7px 10px;border-radius:11px;border:1.5px solid #d5dedb;background:#fff;color:#17282b;text-decoration:none;line-height:1.3}
+.rv b{font-size:12.5px;color:#0e5a55}
+.rv small{font-size:11.5px;color:#59625e;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rv span{opacity:.6;border-style:dashed}
+.rv a.find{border-style:dashed}
