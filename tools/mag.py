@@ -1,7 +1,7 @@
 import json, sys, os, html, shutil
 
 ROOT = sys.argv[1]
-BOOK = ROOT + '/1안_그림책'
+BOOK = ROOT + '/2안_매거진'
 OUT = ROOT + '/2안_매거진'
 os.makedirs(OUT + '/photo', exist_ok=True)
 M = json.load(open(BOOK + '/사진/meta.json', encoding='utf-8'))
