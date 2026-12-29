@@ -78,3 +78,21 @@ details{border-bottom:1px solid var(--line)}summary{padding:14px 28px 14px 0;fon
 .mcell{min-height:38px;border-radius:11px;border:1.5px solid #d5dedb;background:#fff;color:#17282b;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .mcell[aria-pressed=true]{background:#c7361f;border-color:#c7361f;color:#fff;font-weight:800}
 .mtop .planpick{padding:0;max-width:300px}
+
+.nybox{list-style:none;margin:6px 0 14px;padding:14px;border-radius:18px;border:2px solid #14292b;background:var(--sf)}
+.nybox h3{margin:0 0 10px}
+.nyseg{display:flex;gap:6px}
+.nyseg button{flex:1;min-width:0;min-height:54px;padding:6px 4px;border-radius:13px;border:1.5px solid #d5dedb;background:#fff;color:#17282b;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.nyseg button b{font-size:13.5px;line-height:1.25}
+.nyseg button small{font-size:11px;opacity:.75}
+.nyseg button[aria-pressed=true]{background:#14292b;border-color:#14292b;color:#fff}
+.nyseg.map{width:100%;max-width:460px;padding:5px;border-radius:16px;background:#fffffff2;box-shadow:0 2px 10px #0003}
+.nypc{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px;font-size:14px;line-height:1.4}
+.nypc li{display:grid;grid-template-columns:38px 1fr;gap:6px}
+.nypc li::before{font-size:12px;font-weight:800}
+.nypc .p::before{content:'장점';color:#0e5a55}
+.nypc .c::before{content:'단점';color:#c7361f}
+.nyout{margin-top:10px}
+.nyout summary{font-weight:700;cursor:pointer;padding:8px 0}
+.nyo{border-top:1px solid #d5dedb;padding:8px 0}
+.nyo h4{margin:0;font-size:14.5px}

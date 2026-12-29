@@ -4,6 +4,13 @@
   // 기본은 지역별안(1/2·1/3만 바꿔 끼움). 기존안을 고른 기기만 원래 일정. 선택은 이 기기에만 저장
   let pick = null; try { pick = localStorage.getItem('fk2:plan2') } catch (e) { }
   if (pick !== 'A' && T.planB) Object.entries(T.planB).forEach(([i, d]) => { T.days[i] = d });
+  // 12/31 새해맞이 테마(B 추천 · A · C). 고른 값은 이 기기에만 저장
+  let nyPick = null; try { nyPick = localStorage.getItem('fk2:ny') } catch (e) { }
+  if (T.ny) {
+    const th = T.ny.themes[nyPick] || T.ny.themes[T.ny.order[0]], d = T.days[0];
+    T.ny.pick = T.ny.themes[nyPick] ? nyPick : T.ny.order[0];
+    d.steps = [...d.steps.filter(s => s.id !== '0-9' && s.id !== '0-10'), ...th.steps]; d.title = th.title; d.sum = th.sum;
+  }
   const days = T.days, steps = days.flatMap((d, i) => d.steps.map((s, k) => Object.assign(s, { day: i, k })));
   const byId = Object.fromEntries(steps.map(s => [s.id, s])), mins = t => +t.slice(0, 2) * 60 + +t.slice(3);
   const hm = m => { m = Math.round(m); const d = m >= 1440 ? '다음 날 ' : ''; m = (m + 1440) % 1440; return d + String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') };

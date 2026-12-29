@@ -134,10 +134,16 @@
     h += `<h2>더 보기</h2><ul class="list"><li><a href="#/yufuin"><span class="gr">유후인 하루 안내</span><span class="sm mut">1/1</span></a></li><li><a href="#/review"><span class="gr">명소 점검표</span><span class="sm mut">넣은 곳과 뺀 곳</span></a></li><li><a href="#/share"><span class="gr">둘이 같이 쓰기</span><span class="sm mut">${SYNC.room ? '연결됨' : '설정 전'}</span></a></li></ul><p class="sm mut" style="margin-top:14px">${esc(SYNC.label())}</p>`;
     view.innerHTML = h; weather(r.day).then(x => { wxT = x; const e = $('#wx'); if (e) e.innerHTML = x });
   }
+  /* 새해맞이 테마: 고르기 + 이유·장단점 */
+  const nyInfo = k => { const t = T.ny.themes[k]; return `<p class="sm">${esc(t.why)}</p><ul class="nypc">${t.pros.map(x => `<li class="p">${esc(x)}</li>`).join('')}${t.cons.map(x => `<li class="c">${esc(x)}</li>`).join('')}</ul>` };
+  const nyOut = () => `<details class="nyout"><summary>뺀 선택지 ${T.ny.out.length}곳과 장단점</summary>${T.ny.out.map(([n, p, c]) => `<div class="nyo"><h4>${esc(n)}</h4><ul class="nypc"><li class="p">${esc(p)}</li><li class="c">${esc(c)}</li></ul></div>`).join('')}</details>`;
+  const nyPickBtn = (k, a, on) => { const t = T.ny.themes[k]; return `<button data-a="${a}" data-v="${k}" aria-pressed="${on === k}"><b>${k === T.ny.order[0] ? '★ ' : ''}${esc(t.name)}</b><small>${t.tag}</small></button>` };
+  const nyBox = () => `<li class="nybox"><h3>🎆 새해맞이 테마</h3><div class="nyseg">${T.ny.order.map(k => nyPickBtn(k, 'nyset', T.ny.pick)).join('')}</div>${nyInfo(T.ny.pick)}<p class="sm mut">고른 테마로 아래 일정과 지도가 바뀝니다 (이 휴대폰에만 저장).</p>${nyOut()}</li>`;
+
   function plan(i, id) {
     const d = days[i], r = ref(), sum = d.steps.reduce((a, s) => a + (s.c || s.est || 0), 0);
     if (id && byId[id]) ui.add('s' + id);
-    view.innerHTML = planPick() + dayTabs(i, 'plan') + `<h1>${esc(d.title)}</h1><p class="mut" style="margin-top:6px"><b>${d.d} (${d.w})</b> · ${esc(d.sum)}</p><p class="sm mut" style="margin-top:4px">1인 예상 ${yen(sum)}</p><div class="row"><a class="btn g s" href="#/map/${i + 1}">이날 지도</a>${i === 1 ? '<a class="btn g s" href="#/yufuin">유후인 안내</a>' : ''}</div><ol class="tl">${d.steps.map(s => stepHtml(s, r.live && r.cur === s)).join('')}</ol><h2>계획이 틀어지면</h2>${T.alt.filter(a => a[0].startsWith(d.d)).map(a => `<details><summary>${esc(a[0].slice(d.d.length + 1))}</summary><div class="sm">${esc(a[1])}</div></details>`).join('') || '<p class="mut">이날은 따로 준비한 대안이 없습니다.</p>'}`;
+    view.innerHTML = planPick() + dayTabs(i, 'plan') + `<h1>${esc(d.title)}</h1><p class="mut" style="margin-top:6px"><b>${d.d} (${d.w})</b> · ${esc(d.sum)}</p><p class="sm mut" style="margin-top:4px">1인 예상 ${yen(sum)}</p><div class="row"><a class="btn g s" href="#/map/${i + 1}">이날 지도</a>${i === 1 ? '<a class="btn g s" href="#/yufuin">유후인 안내</a>' : ''}</div><ol class="tl">${d.steps.map(s => (T.ny && s.id === '0-9' ? nyBox() : '') + stepHtml(s, r.live && r.cur === s)).join('')}</ol><h2>계획이 틀어지면</h2>${T.alt.filter(a => a[0].startsWith(d.d)).map(a => `<details><summary>${esc(a[0].slice(d.d.length + 1))}</summary><div class="sm">${esc(a[1])}</div></details>`).join('') || '<p class="mut">이날은 따로 준비한 대안이 없습니다.</p>'}`;
     if (id) { const e = $('#i' + id); if (e) e.scrollIntoView({ block: 'start' }) }
   }
   const all = () => { view.innerHTML = `<h1>전체 일정</h1>${days.map((d, i) => `<h2><a href="#/plan/${i + 1}" style="color:inherit;text-decoration:none">${i + 1}일차 · ${d.d} (${d.w})</a></h2><p class="mut sm">${esc(d.title)}</p><ul class="list">${d.steps.map(s => `<li><a href="#/plan/${i + 1}/${s.id}" class="${S.done[s.id] ? 'past' : ''}"><span class="tm num">${s.t}</span><span class="gr">${esc(s.n)}</span>${tag(s.s === 'ok' ? '' : s.s)}</a></li>${C.gap(s).L.map(([, t]) => `<li><div class="li"><span class="tm"></span><span class="gr">${esc(t.n)}</span><span class="tag tmp">임시</span></div></li>`).join('')}`).join('')}</ul>`).join('')}` };
@@ -253,14 +259,24 @@
     const x = nyList()[k], H = T.hotel;
     card(`<h3>${k + 1}. ${esc(x.n)}</h3><p class="sm" lang="ja">${esc(x.jp)}</p><p class="sm">${esc(x.what)}</p><p class="sm mut">숙소에서 직선 ${kmText(x.km)} · ${esc(x.chk)}</p><a class="btn g s" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${H.lat},${H.lon}&destination=${x.p.join()}&travelmode=transit">구글 길찾기</a>`);
   }
+  function nyShow(k) {
+    if (!mapOn()) return; const t = T.ny.themes[k], H = T.hotel;
+    document.querySelectorAll('.nyseg.map button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === k));
+    lay.clearLayers(); const pts = [[H.lat, H.lon]];
+    L.marker([H.lat, H.lon], { icon: icon('🏠 숙소', 'hotel'), title: '숙소 · ' + H.name, zIndexOffset: 300 }).addTo(lay);
+    t.steps.flatMap(s => s.r || []).forEach(key => { const g = T.legs[key]; if (!g) return; L.polyline(g.l, { color: COL[g.m] || '#0e5a55', weight: 6, opacity: .85, dashArray: g.m === 'foot' ? '2 10' : null }).addTo(lay); pts.push(...g.l) });
+    t.steps.forEach((s, n) => { pts.push(s.p); L.marker(s.p, { icon: icon(`${n + 1} ${esc(s.n.replace(/ *(새해맞이|카운트다운|\(.*?\)|에서)/g, ''))}`, 'eatrec'), title: s.n, zIndexOffset: 900 + n }).addTo(lay).on('click', () => card(`<h3>${s.t} ${esc(s.n)}</h3><p class="sm">${esc(s.d)}</p>`)) });
+    card(`<h3>${k === T.ny.order[0] ? '★ ' : ''}${esc(t.name)} <small>${t.tag}</small></h3>${nyInfo(k)}${k === T.ny.pick ? '<p class="sm mut">지금 일정표에 적용된 테마입니다.</p>' : `<button class="btn" data-a="nyset" data-v="${k}">일정표에 적용</button>`}`);
+    const cardH = ($('#mapui .mcard') || {}).offsetHeight || 0; map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, 225], paddingBottomRight: [130, cardH + 40], maxZoom: 16, animate: false });
+  }
   function nyView() {
     view.innerHTML = ''; M.pick = false; M.d = 0;
-    $('#mapui').innerHTML = `${mapTabs('ny', `<div class="days"><button class="chip" data-a="nyfit" data-v="town">시내만</button><button class="chip" data-a="nyfit" data-v="all">시외까지</button></div>`)}<ol class="mstrip" aria-label="숙소에서 가까운 순">${nyList().map((x, k) => `<li><button data-a="nyp" data-k="${k}"><i>${k + 1}</i><b class="num">${kmText(x.km)}</b><span>${esc(x.n)}</span></button></li>`).join('')}</ol>`;
+    $('#mapui').innerHTML = `${mapTabs('ny', `<div class="nyseg map">${T.ny.order.map(k => nyPickBtn(k, 'nyth', '')).join('')}</div><div class="days"><button class="chip" data-a="nycmp">장단점 비교</button><button class="chip" data-a="nyfit" data-v="town">시내 후보</button><button class="chip" data-a="nyfit" data-v="all">시외까지</button></div>`)}<ol class="mstrip" aria-label="숙소에서 가까운 순">${nyList().map((x, k) => `<li><button data-a="nyp" data-k="${k}"><i>${k + 1}</i><b class="num">${kmText(x.km)}</b><span>${esc(x.n)}</span></button></li>`).join('')}</ol>`;
     if (!mapOn()) return;
     const H = T.hotel;
     L.marker([H.lat, H.lon], { icon: icon('🏠 숙소', 'hotel'), title: '숙소 · ' + H.name, zIndexOffset: 800 }).addTo(lay);
     nyList().forEach((x, k) => L.marker(x.p, { icon: icon(k + 1, ''), title: x.n, zIndexOffset: 500 - k }).addTo(lay).on('click', () => nyCard(k)));
-    nyFit('all');
+    nyShow(T.ny.pick);
   }
   function nyFit(v) { card(''); fit([[T.hotel.lat, T.hotel.lon], [T.hotel.lat + .001, T.hotel.lon + .0015], ...nyList().filter(x => v === 'all' || x.km < 3).map(x => x.p)], true) }
   /* 점심·저녁 후보 지도: 날짜별 식사 일정의 추천·후보를 거리와 함께 */
@@ -284,10 +300,18 @@
   function mealGrid(list, id) {
     const cell = (d, w) => { const x = list.find(m => m.d === d && m.s.n.startsWith(w)); return x ? `<button class="mcell" data-a="md" data-v="eat/${x.s.id}" aria-pressed="${x.s.id === id}" aria-label="${d.d} ${w}">${w}</button>` : '<span></span>' };
     const ds = days.filter(d => list.some(m => m.d === d));
-    return `<div class="mgrid" style="grid-template-columns:repeat(${ds.length},1fr)">${ds.map(d => `<b>${d.d}</b>`).join('')}${['점심', '저녁'].map(w => ds.map(d => cell(d, w)).join('')).join('')}</div>`;
+    return `<div class="mgrid" style="grid-template-columns:repeat(${ds.length},1fr)">${ds.map(d => `<b>${d.d}</b>`).join('')}${['점심', '카페', '저녁'].map(w => ds.map(d => cell(d, w)).join('')).join('')}</div>`;
   }
+  /* 카페 지도: 하루의 카페 후보를 한곳에 모음. 거리·영업은 그날 「카페」 일정 기준 */
+  const cafeDays = () => days.map(d => {
+    const main = d.steps.find(s => /^카페:/.test(s.n)); if (!main) return null;
+    const seen = new Set(), rec = [];
+    main.rec.forEach(r => { if (PID[r.id] && !seen.has(r.id)) { seen.add(r.id); rec.push(r) } });
+    return { d, s: { ...main, id: 'cafe-' + main.id, rec, groups: [['추천', main.groups ? main.groups[0][1] : main.rec.filter(r => r.tier === 1).map(r => r.id)]] } };
+  }).filter(Boolean);
+  const eatStep = id => byId[id] || cafeDays().find(x => x.s.id === id).s;
   function eatView(id) {
-    const M2 = meals(), cur = M2.find(x => x.s.id === id) || M2[0], s = cur.s, E = eatList(s);
+    const M2 = [...meals(), ...cafeDays()], cur = M2.find(x => x.s.id === id) || M2[0], s = cur.s, E = eatList(s);
     view.innerHTML = ''; M.pick = false; M.d = 0; M.eat = s.id;
     $('#mapui').innerHTML = `${mapTabs('eat', mealGrid(M2, s.id))}<ol class="mstrip" aria-label="추천과 후보">${E.list.map((x, k) => `<li><button data-a="eatp" data-k="${k}"><i>${k + 1}</i><b class="num">${kmText(x.km)}</b><span>${x.rec ? '★ ' : ''}${esc(x.p.n.replace(/\s*\(.*?\)/g, ''))}</span><small>${x.rec ? '추천' : '후보'} · ${eatState(x)[1]}</small></button></li>`).join('')}</ol>`;
     if (!mapOn()) return;
@@ -360,7 +384,7 @@
   }
   const again = () => { const p = (location.hash || '#/').split('/')[1]; if (p !== 'map' && p !== 'yufuin' && p !== 'near') render(true) };
   const act = {
-    tog: e => { const k = e.dataset.k; ui.has(k) ? ui.delete(k) : ui.add(k); render(true) }, close: () => sheet.close(), cardx: () => card(''), nyfit: e => nyFit(e.dataset.v), eatp: e => { const s = byId[M.eat], k = +e.dataset.k; if (map) map.setView(eatList(s).list[k].p.p, 16, { animate: false }); eatCard(s, k) }, nyp: e => { const k = +e.dataset.k; if (map) map.setView(nyList()[k].p, 15, { animate: false }); nyCard(k) },
+    tog: e => { const k = e.dataset.k; ui.has(k) ? ui.delete(k) : ui.add(k); render(true) }, close: () => sheet.close(), cardx: () => card(''), nyfit: e => nyFit(e.dataset.v), nyth: e => nyShow(e.dataset.v), nycmp: () => openSheet(`<h2>새해맞이 비교</h2>${T.ny.order.map(k => `<h3>${k === T.ny.order[0] ? '★ ' : ''}${esc(T.ny.themes[k].name)} <small>${T.ny.themes[k].tag}</small></h3>${nyInfo(k)}`).join('')}${nyOut()}`), nyset: e => { try { localStorage.setItem('fk2:ny', e.dataset.v) } catch (x) { } location.hash = '#/plan/1/0-9'; location.reload() }, eatp: e => { const s = eatStep(M.eat), k = +e.dataset.k; if (map) map.setView(eatList(s).list[k].p.p, 16, { animate: false }); eatCard(s, k) }, nyp: e => { const k = +e.dataset.k; if (map) map.setView(nyList()[k].p, 15, { animate: false }); nyCard(k) },
     done: e => { const i = e.dataset.s; C.put('done', i, S.done[i] ? null : 1) }, fav: e => { const i = e.dataset.id; C.put('fav', i, S.fav[i] ? null : 1); e.textContent = S.fav[i] ? '★ 즐겨찾기' : '☆ 즐겨찾기'; toast(S.fav[i] ? '즐겨찾기에 넣었습니다' : '즐겨찾기에서 뺐습니다') },
     place: e => place(e.dataset.id, e.dataset.s), add: e => add(e.dataset.id, e.dataset.s), judge: e => judge(e.dataset.id, e.dataset.s),
     addok: e => { if (!pend) return; C.put('temp', 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), pend); const s = byId[pend.after]; sheet.close(); toast('임시 일정으로 넣었습니다'); location.hash = `#/plan/${s.day + 1}/${s.id}` },
