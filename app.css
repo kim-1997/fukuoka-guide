@@ -96,3 +96,4 @@ details{border-bottom:1px solid var(--line)}summary{padding:14px 28px 14px 0;fon
 .nyout summary{font-weight:700;cursor:pointer;padding:8px 0}
 .nyo{border-top:1px solid #d5dedb;padding:8px 0}
 .nyo h4{margin:0;font-size:14.5px}
+.mstrip{cursor:grab;user-select:none}.mstrip button{cursor:pointer}.mstrip.drag,.mstrip.drag button{cursor:grabbing}

@@ -394,6 +394,14 @@
     pmap: async e => { const p = PID[e.dataset.id], s = byId[e.dataset.s]; if (!p) return; const c = await ctx(p, e.dataset.s), d = s ? s.day : c.day; sheet.close(); location.hash = `#/map/${d + 1}`; setTimeout(() => { if (!map) return; if (N.src === 'gps' && !s) setMe(); drawRoute(c.from, p.p, p.n, c.name, p.jp, `<button class="btn t s" data-a="add" data-id="${esc(p.id)}" data-s="${s ? s.id : ''}">일정에 추가</button>`) }, 80) },
     slink: () => send(SYNC.link(), '후쿠오카 일정, 이 링크로 열면 같이 쓸 수 있어'), plink: () => send(location.origin + location.pathname, '후쿠오카 여행 일정'), screate: () => { SYNC.create(); share() }, sjoin: () => { if (!SYNC.join($('#code').value)) toast('공유 코드가 올바르지 않습니다'); share() }, sleave: () => { if (confirm('이 휴대폰의 연결을 끊을까요? 저장된 내용은 남습니다.')) { SYNC.leave(); share() } }
   };
+  /* 지도 아래 카드 줄: 마우스로 끌거나 휠을 돌려 넘긴다. 터치는 원래 스크롤 그대로 */
+  let drag = null, dragged = false;
+  document.addEventListener('pointerdown', e => { dragged = false; const el = e.pointerType === 'mouse' && e.button === 0 && e.target.closest('.mstrip'); if (el) drag = { el, x: e.clientX, left: el.scrollLeft } });
+  document.addEventListener('pointermove', e => { if (!drag) return; if (!e.buttons) { drag.el.classList.remove('drag'); drag = null; return } const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) { dragged = true; drag.el.classList.add('drag') } if (dragged) drag.el.scrollLeft = drag.left - dx });
+  const dragEnd = () => { if (drag) drag.el.classList.remove('drag'); drag = null };
+  document.addEventListener('pointerup', dragEnd); document.addEventListener('pointercancel', dragEnd);
+  document.addEventListener('click', e => { if (dragged && e.target.closest('.mstrip')) { e.stopPropagation(); e.preventDefault() } dragged = false }, true);
+  document.addEventListener('wheel', e => { const el = e.target.closest('.mstrip'); if (el && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { el.scrollLeft += e.deltaY; e.preventDefault(); e.stopPropagation() } }, { passive: false, capture: true });
   document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b === null) { if (e.target === sheet) sheet.close(); return } if (/SELECT|INPUT|TEXTAREA/.test(b.tagName)) return; act[b.dataset.a](b) });
   document.addEventListener('submit', e => { if (e.target.id === 'spf') e.preventDefault() });
   document.addEventListener('change', e => { if (e.target.id !== 'scash') return; const y = Math.round(+e.target.value); C.put('spend', 'cash', y > 0 ? { y } : null); toast(y > 0 ? `환전 금액을 ${yen(y)}으로 적었습니다` : '환전 금액을 처음 값으로 되돌렸습니다') });
