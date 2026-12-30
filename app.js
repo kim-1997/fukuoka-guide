@@ -297,7 +297,7 @@
     const n = C.now();
     return POOL.filter(p => myCat()[2].test(p.c) && (!MY.ours || p.cur)).map(p => ({ p, m: C.dist(MY.at, p.p), o: n.live ? C.open(p, n.day, n.m) : null }))
       .sort((a, b) => (a.o && a.o.s === 'closed' ? 1 : 0) - (b.o && b.o.s === 'closed' ? 1 : 0) || a.m - b.m)
-      .filter(function (x) { if (MY.cat !== 'all') return true; const g = /food|bar/.test(x.p.c) ? 'f' : /cafe|sweet/.test(x.p.c) ? 'c' : /shop|drug/.test(x.p.c) ? 's' : 'p'; return (this[g] = (this[g] || 0) + 1) <= 8 }, {}).slice(0, MY.cat === 'all' ? 32 : 20);
+      .filter(function (x) { if (MY.cat !== 'all') return true; const g = /food|bar/.test(x.p.c) ? 'f' : /cafe|sweet/.test(x.p.c) ? 'c' : /shop|drug/.test(x.p.c) ? 's' : 'p'; return (this[g] = (this[g] || 0) + 1) <= (g === 'f' || g === 'c' ? 20 : 6) }, {}).slice(0, MY.cat === 'all' ? 52 : /food|cafe/.test(MY.cat) ? 40 : 20);
   }
   const mText = m => m >= 1000 ? (m / 1000).toFixed(1) + 'km' : Math.round(m) + 'm';
   function myCard(x) {
