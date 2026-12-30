@@ -223,8 +223,8 @@
   }
   function mapOn(mode) {
     const w = $('#mapwrap'); w.hidden = false; w.className = mode === 'half' ? 'half' : ''; if (!window.L) { $('#map').innerHTML = '<p style="padding:90px 20px">지도를 불러오지 못했습니다. 인터넷에 연결한 뒤 다시 열어 주세요.</p>'; return false }
-    if (!map) { map = L.map('map', { zoomControl: false, zoomSnap: 0.25 }).setView([33.59, 130.41], 14); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map); lay = L.layerGroup().addTo(map); map.on('moveend zoomend', tidy); map.on('click', e => { if (M.pick) picked([e.latlng.lat, e.latlng.lng]) }) }
-    map.invalidateSize(); lay.clearLayers(); if (me && gps) me.addTo(map); return true;
+    if (!map) { map = L.map('map', { zoomControl: false, zoomSnap: 0.25 }).setView([33.59, 130.41], 14); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map); lay = L.layerGroup().addTo(map); map.on('moveend zoomend', tidy); map.on('click', e => { if (M.pick) picked([e.latlng.lat, e.latlng.lng]); else if (M.me) myPick([e.latlng.lat, e.latlng.lng]) }) }
+    M.me = false; map.invalidateSize(); lay.clearLayers(); if (me && gps) me.addTo(map); return true;
   }
   const card = h => { const o = $('#mapui .mcard'); if (o) o.remove(); if (h) $('#mapui').insertAdjacentHTML('beforeend', `<div class="mcard"><button class="x" data-a="cardx" aria-label="닫기">×</button>${h}</div>`); const b = $('#mapui .mbtn'); if (b) b.hidden = !!h; const st = $('#mapui .mstrip'); if (st) st.hidden = !!h };
   const legend = '<div class="lg"><span><i style="border-color:#0e5a55;border-top-style:dotted"></i>걷기</span><span><i style="border-color:#1f6fb2"></i>지하철</span><span><i style="border-color:#b55b00"></i>버스·택시</span><span><i style="border-color:#7a3d9a"></i>고속버스</span></div>';
@@ -289,41 +289,46 @@
     card(`<h3>${k + 1}. ${esc(p.n)}</h3><p class="sm"><b>${x.rec ? '추천' : '후보'}</b> · ${eatState(x)[1]} · ${esc(x.o.t)}</p><p class="sm">${esc(p.one || '')}</p>${rvHtml(p)}<p class="sm mut">${E.prev ? '이전 일정' : '숙소'}에서 직선 ${kmText(x.km)} · 숙소에서 ${kmText(x.home)}</p>${p.note ? `<p class="sm mut">${esc(p.note)}</p>` : ''}<a class="btn g s" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${E.from.join()}&destination=${p.p.join()}&travelmode=transit">구글 길찾기</a>`);
   }
   /* ───── 내 주변 지도: 지금 위치에서 가까운 식당·카페·쇼핑 ───── */
-  const MY = { cat: 'food', ours: false, at: null, gps: false };
-  const MYCAT = [['food', '🍜 식당', /^(food|bar)$/, 'レストラン'], ['cafe', '☕ 카페', /^(cafe|sweet)$/, 'カフェ'], ['shop', '🛍️ 쇼핑', /^(shop|drug)$/, 'ショッピングモール'], ['conv', '🏪 편의점·ATM', /^(conv|atm)$/, 'コンビニ'], ['wc', '🚻 화장실·짐', /^(wc|lock)$/, 'トイレ']];
+  const MY = { cat: 'all', ours: false, at: null, from: 'hotel', seq: 0 };
+  const fromName = () => ({ gps: '내 위치', pick: '누른 곳', hotel: '숙소' })[MY.from];
+  const MYCAT = [['all', '✨ 전체', /^(food|bar|cafe|sweet|shop|drug|sight|culture|rest)$/, 'おすすめスポット'], ['food', '🍜 식당', /^(food|bar)$/, 'レストラン'], ['cafe', '☕ 카페', /^(cafe|sweet)$/, 'カフェ'], ['shop', '🛍️ 쇼핑', /^(shop|drug)$/, 'ショッピングモール'], ['play', '🎡 놀거리', /^(sight|culture|rest)$/, '観光スポット'], ['conv', '🏪 편의점·ATM', /^(conv|atm)$/, 'コンビニ'], ['wc', '🚻 화장실·짐', /^(wc|lock)$/, 'トイレ']];
   const myCat = () => MYCAT.find(c => c[0] === MY.cat);
   function myList() {
     const n = C.now();
     return POOL.filter(p => myCat()[2].test(p.c) && (!MY.ours || p.cur)).map(p => ({ p, m: C.dist(MY.at, p.p), o: n.live ? C.open(p, n.day, n.m) : null }))
-      .sort((a, b) => (a.o && a.o.s === 'closed' ? 1 : 0) - (b.o && b.o.s === 'closed' ? 1 : 0) || a.m - b.m).slice(0, 20);
+      .sort((a, b) => (a.o && a.o.s === 'closed' ? 1 : 0) - (b.o && b.o.s === 'closed' ? 1 : 0) || a.m - b.m)
+      .filter(function (x) { if (MY.cat !== 'all') return true; const g = /food|bar/.test(x.p.c) ? 'f' : /cafe|sweet/.test(x.p.c) ? 'c' : /shop|drug/.test(x.p.c) ? 's' : 'p'; return (this[g] = (this[g] || 0) + 1) <= 8 }, {}).slice(0, MY.cat === 'all' ? 32 : 20);
   }
   const mText = m => m >= 1000 ? (m / 1000).toFixed(1) + 'km' : Math.round(m) + 'm';
   function myCard(x) {
     const p = x.p, w = C.est(MY.at, p.p), q = p.cur && p.jp ? p.jp : '';
-    card(`<h3>${esc(p.n)}</h3>${p.jp && p.jp !== p.n ? `<p class="sm mut" lang="ja">${esc(p.jp)}</p>` : ''}<p class="sm"><b>${p.cur ? '★ 우리 후보' : '지도 등록 장소(평가 확인 안 함)'}</b> · ${CAT[p.c][1]}${p.sub ? ' · ' + esc(p.sub) : ''}</p>${x.o ? oTag(x.o) : ''}<p class="sm mut">${MY.gps ? '내 위치' : '숙소'}에서 직선 ${mText(x.m)} · 걸어서 약 ${w.w}분</p><div class="row f"><a class="btn s" href="${C.gdir(p.p, q)}" ${ext}>구글 길찾기</a><button class="btn g s" data-a="myway" data-id="${esc(p.id)}">여기서 길 보기</button><button class="btn g s" data-a="place" data-id="${esc(p.id)}">상세 정보</button></div>`);
+    card(`<h3>${esc(p.n)}</h3>${p.jp && p.jp !== p.n ? `<p class="sm mut" lang="ja">${esc(p.jp)}</p>` : ''}<p class="sm"><b>${p.cur ? '★ 우리 후보' : '지도 등록 장소(평가 확인 안 함)'}</b> · ${CAT[p.c][1]}${p.sub ? ' · ' + esc(p.sub) : ''}</p>${x.o ? oTag(x.o) : ''}<p class="sm mut">${fromName()}에서 직선 ${mText(x.m)} · 걸어서 약 ${w.w}분</p><div class="row f"><a class="btn s" href="${C.gdir(p.p, q)}" ${ext}>구글 길찾기</a><button class="btn g s" data-a="myway" data-id="${esc(p.id)}">여기서 길 보기</button><button class="btn g s" data-a="place" data-id="${esc(p.id)}">상세 정보</button></div>`);
   }
-  function myDraw() {
+  function myDraw(keep) {
     if (!MY.at) MY.at = [T.hotel.lat, T.hotel.lon];
     const L1 = myList(), P = (a, v, t, on) => `<button class="chip" data-a="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
     const g = `<a class="btn g s" ${ext} href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(myCat()[3])}">구글 지도에서 더 찾기</a>`;
-    $('#mapui').innerHTML = `${mapTabs('me', `<div class="days">${MYCAT.map(c => P('mycat', c[0], c[1], MY.cat === c[0])).join('')}</div><div class="days">${P('myours', '', '★ 우리 후보만', MY.ours)}${P('myloc', '', '📍 위치 다시 잡기', false)}</div>`)}<ol class="mstrip" aria-label="가까운 곳">${L1.map((x, k) => `<li class="${x.p.cur ? 'eatrec' : ''} ${x.o && x.o.s === 'closed' ? 'eatoff' : ''}"><button data-a="myp" data-id="${esc(x.p.id)}"><i>${k + 1}</i><b class="num">${mText(x.m)}</b><span>${x.p.cur ? '★ ' : ''}${esc(x.p.n.replace(/\s*\(.*?\)/g, ''))}</span><small>${x.o && x.o.s === 'closed' ? '지금 닫힘' : CAT[x.p.c][1]}</small></button></li>`).join('')}<li><button data-a="mygm"><b>🔎</b><span>구글 지도에서 더 찾기</span><small>내 위치 기준</small></button></li></ol>`;
+    $('#mapui').innerHTML = `${mapTabs('me', `<div class="days">${MYCAT.map(c => P('mycat', c[0], c[1], MY.cat === c[0])).join('')}</div><div class="days">${P('myours', '', '★ 우리 후보만', MY.ours)}${P('myloc', '', '📍 내 위치로', MY.from === 'gps')}</div><p class="tip">👆 지도를 누르면 그 자리 주변을 보여 드려요</p>`)}<ol class="mstrip" aria-label="가까운 곳">${L1.map((x, k) => `<li class="${x.p.cur ? 'eatrec' : ''} ${x.o && x.o.s === 'closed' ? 'eatoff' : ''}"><button data-a="myp" data-id="${esc(x.p.id)}"><i>${k + 1}</i><b class="num">${mText(x.m)}</b><span>${x.p.cur ? '★ ' : ''}${esc(x.p.n.replace(/\s*\(.*?\)/g, ''))}</span><small>${x.o && x.o.s === 'closed' ? '지금 닫힘' : CAT[x.p.c][1]}</small></button></li>`).join('')}<li><button data-a="mygm"><b>🔎</b><span>구글 지도에서 더 찾기</span><small>지도 화면 기준</small></button></li></ol>`;
     if (!mapOn()) return;
-    const w = $('#mapwrap'); w.classList.add('s-open'); $('#mapfold .f-s').setAttribute('aria-expanded', 'true');
-    if (MY.gps) setMe(); else L.marker(MY.at, { icon: icon('🏠 숙소', 'hotel'), title: '숙소', zIndexOffset: 800 }).addTo(lay);
+    M.me = true; const w = $('#mapwrap'); w.classList.add('s-open'); $('#mapfold .f-s').setAttribute('aria-expanded', 'true');
+    if (MY.from === 'gps') setMe(); else L.marker(MY.at, { icon: MY.from === 'pick' ? icon('📌 여기', 'go') : icon('🏠 숙소', 'hotel'), title: fromName(), zIndexOffset: 800 }).addTo(lay);
     L1.forEach((x, k) => L.marker(x.p.p, { icon: icon(k + 1, [x.p.cur ? 'eatrec' : '', x.o && x.o.s === 'closed' ? 'eatoff' : ''].join(' ')), title: x.p.n, zIndexOffset: 500 - k }).addTo(lay).on('click', () => myCard(x)));
-    fit([MY.at, ...L1.slice(0, 8).map(x => x.p.p)], true);
+    if (keep) map.setView(MY.at, Math.max(map.getZoom(), 16), { animate: false }); else fit([MY.at, ...L1.slice(0, 8).map(x => x.p.p)], true);
     if (!L1.length) card(`<h3>목록에 없습니다</h3><p class="sm mut">구글 지도에서 내 주변을 찾아 보세요.</p>${g}`);
     else if (L1[0].m > 1000) card(`<h3>근처에 저장된 곳이 없습니다</h3><p class="sm mut">가장 가까운 곳이 ${mText(L1[0].m)} 떨어져 있습니다. 구글 지도로 찾는 편이 낫습니다.</p>${g}`);
   }
+  // 지도를 누른 자리를 기준으로 다시 찾는다
+  function myPick(p) { MY.seq++; MY.from = 'pick'; MY.at = p; if (!N.step) nearInit(); N.src = 'map'; N.p = p; N.label = '지도에서 고른 곳'; N.res = null; myDraw(true) }
   function myLocate() {
+    const seq = ++MY.seq;
     locate(p => {
-      if (location.hash !== '#/map/me') return;
+      if (location.hash !== '#/map/me' || seq !== MY.seq) return;
       const away = p && C.dist(p, [T.hotel.lat, T.hotel.lon]) > 30000 && C.dist(p, [33.2636, 131.3564]) > 10000;
-      MY.gps = !!p && !away; MY.at = MY.gps ? p : null;
-      if (MY.gps) { if (!N.step) nearInit(); N.src = 'gps'; N.p = p; N.res = null }
+      MY.from = p && !away ? 'gps' : 'hotel'; MY.at = MY.from === 'gps' ? p : null;
+      if (MY.from === 'gps') { if (!N.step) nearInit(); N.src = 'gps'; N.p = p; N.res = null }
       myDraw();
-      if (away) card('<h3>지금은 후쿠오카 밖이에요</h3><p class="sm mut">숙소 기준으로 보여 드립니다. 여행지에서 열면 내 위치 기준으로 바뀝니다.</p>');
-      else if (!p) card('<h3>내 위치를 못 찾았어요</h3><p class="sm mut">숙소 기준으로 보여 드립니다. 휴대폰 설정에서 위치 권한을 켠 뒤 「위치 다시 잡기」를 눌러 주세요.</p>');
+      if (away) card('<h3>지금은 후쿠오카 밖이에요</h3><p class="sm mut">숙소 기준으로 보여 드립니다. 지도를 누르면 그 자리 주변을 볼 수 있어요.</p>');
+      else if (!p) card('<h3>내 위치를 못 찾았어요</h3><p class="sm mut">지도를 누르면 그 자리 주변을 볼 수 있어요. 내 위치를 쓰려면 휴대폰 설정에서 위치 권한을 켜 주세요.</p>');
     });
   }
   function meView() { view.innerHTML = ''; M.pick = false; M.d = 0; myDraw(); myLocate() }
@@ -433,7 +438,7 @@
     near: e => { location.hash = '#/near/' + e.dataset.s }, etc: () => { N.cat = 'etc'; if (!N.p) nearInit(); N.res = null; location.hash = '#/near/keep' },
     gps: () => locate(p => { if (!p) return; N.src = 'gps'; N.p = p; N.res = null; shown = 8; search() }), plan: e => { try { localStorage.setItem('fk2:plan2', e.dataset.v) } catch (x) { } location.reload() }, must: e => { N.must = N.must === e.dataset.v ? '' : e.dataset.v; near() }, cat: e => { N.must = ''; N.cat = e.dataset.v; shown = 8; search() }, av: e => { N.avail = +e.dataset.v; search() }, moren: () => { shown += 8; near() },
     pick: () => { location.hash = '#/map/' + (N.step.day + 1); setTimeout(() => { M.pick = true; if (map) map.setView(N.p, 16, { animate: false }); card('<h3>찾을 위치를 지도에서 누르세요</h3><p class="sm mut">누른 곳에서 걸어서 1km 안을 찾습니다.</p>') }, 60) },
-    mycat: e => { MY.cat = e.dataset.v; myDraw() }, myours: () => { MY.ours = !MY.ours; myDraw() }, myloc: () => myLocate(), mygm: () => open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(myCat()[3]), '_blank', 'noopener'), myp: e => { const x = myList().find(x => x.p.id === e.dataset.id); if (!x) return; if (map) map.setView(x.p.p, 17, { animate: false }); myCard(x) }, myway: e => { const p = PID[e.dataset.id]; drawRoute(MY.at, p.p, p.n, MY.gps ? '내 위치' : '숙소', p.cur ? p.jp : '') },
+    mycat: e => { MY.cat = e.dataset.v; myDraw(MY.from === 'pick') }, myours: () => { MY.ours = !MY.ours; myDraw(MY.from === 'pick') }, myloc: () => myLocate(), mygm: () => open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(myCat()[3]), '_blank', 'noopener'), myp: e => { const x = myList().find(x => x.p.id === e.dataset.id); if (!x) return; if (map) map.setView(x.p.p, 17, { animate: false }); myCard(x) }, myway: e => { const p = PID[e.dataset.id]; drawRoute(MY.at, p.p, p.n, fromName(), p.cur ? p.jp : '') },
     smap: e => { const s = byId[e.dataset.s]; location.hash = `#/map/${s.day + 1}/${s.id}` }, md: e => { location.hash = '#/map/' + e.dataset.v }, spots: () => { M.spots = !M.spots; mapView(M.d); if (M.spots) toast('추천 장소를 그림으로 표시했습니다') }, lg: () => M.d < 0 ? card(`<h3>날짜별 색</h3>${days.map((d, k) => `<p class="sm" style="display:flex;align-items:center;gap:8px"><i class="dot" style="background:${DAYCOL[k]};width:12px;height:12px;border-radius:50%"></i>${k + 1}일차 · ${d.d} (${d.w})</p>`).join('')}<p class="sm mut">전체 보기에서는 핀과 선이 날짜 색입니다. 점선은 걷는 길입니다.</p>`) : card('<h3>선 색 안내</h3>' + legend + '<p class="sm mut" style="margin-top:8px">걷는 길과 버스·택시는 도로를, 지하철은 노선을 따라 그렸습니다. 버스는 실제 정류장 순서와 다를 수 있습니다.</p>'), yfit: () => { const p = []; days[1].steps.forEach(s => s.p[1] > 131 && p.push(s.p)); fit(p) },
     goto: e => { const s = byId[e.dataset.s]; locate((p, acc) => { if (!p) return; setMe(); drawRoute(p, s.p, s.n, '내 위치', s.q) }) },
     mynext: () => { const r = ref(), s = r.live ? r.next || r.cur : days[Math.max(0, M.d)].steps[0]; if (s) act.goto({ dataset: { s: s.id } }) },

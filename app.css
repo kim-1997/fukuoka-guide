@@ -115,3 +115,4 @@ details{border-bottom:1px solid var(--line)}summary{padding:14px 28px 14px 0;fon
 #mapwrap:not(.s-open) #mapui .mstrip,#mapwrap:not(.m-open) #mapui .mbtn{display:none}
 #mapwrap #mapui .mstrip{bottom:76px}#mapwrap #mapui .mbtn{bottom:76px}#mapwrap.s-open #mapui .mstrip~.mbtn,#mapwrap.s-open #mapui .mbtn:has(~.mstrip){bottom:204px}#mapwrap:not(.s-open) #mapui .mbtn{bottom:76px}
 .pickwhy{margin:6px 0;padding:8px 10px;border-radius:10px;background:#fff5cc;color:#17282b;font-weight:600}
+.mtop .tip{margin:0;align-self:flex-start;padding:5px 11px;border-radius:12px;background:#14292be6;color:#fff;font-size:12.5px;font-weight:700;pointer-events:none}
