@@ -308,7 +308,8 @@
     if (!MY.at) MY.at = [T.hotel.lat, T.hotel.lon];
     const L1 = myList(), P = (a, v, t, on) => `<button class="chip" data-a="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
     const g = `<a class="btn g s" ${ext} href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(myCat()[3])}">구글 지도에서 더 찾기</a>`;
-    $('#mapui').innerHTML = `${mapTabs('me', `<div class="days">${MYCAT.map(c => P('mycat', c[0], c[1], MY.cat === c[0])).join('')}</div><div class="days">${P('myours', '', '★ 우리 후보만', MY.ours)}${P('myloc', '', '📍 내 위치로', MY.from === 'gps')}</div><p class="tip">👆 지도를 누르면 그 자리 주변을 보여 드려요</p>`)}<ol class="mstrip" aria-label="가까운 곳">${L1.map((x, k) => `<li class="${x.p.cur ? 'eatrec' : ''} ${x.o && x.o.s === 'closed' ? 'eatoff' : ''}"><button data-a="myp" data-id="${esc(x.p.id)}"><i>${k + 1}</i><b class="num">${mText(x.m)}</b><span>${x.p.cur ? '★ ' : ''}${esc(x.p.n.replace(/\s*\(.*?\)/g, ''))}</span><small>${x.o && x.o.s === 'closed' ? '지금 닫힘' : CAT[x.p.c][1]}</small></button></li>`).join('')}<li><button data-a="mygm"><b>🔎</b><span>구글 지도에서 더 찾기</span><small>지도 화면 기준</small></button></li></ol>`;
+    // 휴대폰에서 지도가 넓게 보이도록 위에는 종류 한 줄만, 나머지 버튼은 오른쪽에
+    $('#mapui').innerHTML = `<div class="mtop me"><div class="mrow"><button class="chip back" data-a="md" data-v="${ref().day + 1}" aria-label="일정 지도로 돌아가기">←</button>${MYCAT.map(c => P('mycat', c[0], c[1], MY.cat === c[0])).join('')}</div></div><div class="mtools">${P('myours', '', '★ 후보만', MY.ours)}${P('myloc', '', '📍 내 위치', MY.from === 'gps')}</div><ol class="mstrip" aria-label="가까운 곳">${L1.map((x, k) => `<li class="${x.p.cur ? 'eatrec' : ''} ${x.o && x.o.s === 'closed' ? 'eatoff' : ''}"><button data-a="myp" data-id="${esc(x.p.id)}"><i>${k + 1}</i><b class="num">${mText(x.m)}</b><span>${x.p.cur ? '★ ' : ''}${esc(x.p.n.replace(/\s*\(.*?\)/g, ''))}</span><small>${x.o && x.o.s === 'closed' ? '지금 닫힘' : CAT[x.p.c][1]}</small></button></li>`).join('')}<li><button data-a="mygm"><b>🔎</b><span>구글 지도에서 더 찾기</span><small>지도 화면 기준</small></button></li></ol>`;
     if (!mapOn()) return;
     M.me = true; const w = $('#mapwrap'); w.classList.add('s-open'); $('#mapfold .f-s').setAttribute('aria-expanded', 'true');
     if (MY.from === 'gps') setMe(); else L.marker(MY.at, { icon: MY.from === 'pick' ? icon('📌 여기', 'go') : icon('🏠 숙소', 'hotel'), title: fromName(), zIndexOffset: 800 }).addTo(lay);
@@ -327,6 +328,7 @@
       MY.from = p && !away ? 'gps' : 'hotel'; MY.at = MY.from === 'gps' ? p : null;
       if (MY.from === 'gps') { if (!N.step) nearInit(); N.src = 'gps'; N.p = p; N.res = null }
       myDraw();
+      if (MY.from === 'gps') toast('지도를 누르면 그 자리 주변이 나와요');
       if (away) card('<h3>지금은 후쿠오카 밖이에요</h3><p class="sm mut">숙소 기준으로 보여 드립니다. 지도를 누르면 그 자리 주변을 볼 수 있어요.</p>');
       else if (!p) card('<h3>내 위치를 못 찾았어요</h3><p class="sm mut">지도를 누르면 그 자리 주변을 볼 수 있어요. 내 위치를 쓰려면 휴대폰 설정에서 위치 권한을 켜 주세요.</p>');
     });

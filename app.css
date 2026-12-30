@@ -115,4 +115,15 @@ details{border-bottom:1px solid var(--line)}summary{padding:14px 28px 14px 0;fon
 #mapwrap:not(.s-open) #mapui .mstrip,#mapwrap:not(.m-open) #mapui .mbtn{display:none}
 #mapwrap #mapui .mstrip{bottom:76px}#mapwrap #mapui .mbtn{bottom:76px}#mapwrap.s-open #mapui .mstrip~.mbtn,#mapwrap.s-open #mapui .mbtn:has(~.mstrip){bottom:204px}#mapwrap:not(.s-open) #mapui .mbtn{bottom:76px}
 .pickwhy{margin:6px 0;padding:8px 10px;border-radius:10px;background:#fff5cc;color:#17282b;font-weight:600}
-.mtop .tip{margin:0;align-self:flex-start;padding:5px 11px;border-radius:12px;background:#14292be6;color:#fff;font-size:12.5px;font-weight:700;pointer-events:none}
+/* 지도 위 버튼은 작게 */
+.mtop .chip{min-height:36px;padding:0 11px;font-size:13.5px;white-space:nowrap;flex:0 0 auto}
+.mrow{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.mrow::-webkit-scrollbar{display:none}.mrow .chip{box-shadow:0 1px 5px #0003}.mrow .back{font-size:17px;font-weight:800}
+.mtools{position:absolute;right:10px;bottom:190px;display:grid;gap:8px;justify-items:end}.mtools .chip{min-height:40px;box-shadow:0 1px 6px #0004;font-size:13.5px}
+#mapwrap:not(.s-open) .mtools{bottom:80px}
+@media (max-width:600px){
+.mtop{gap:4px;padding:0 8px}
+.mbar{padding:2px;border-radius:12px}.mtab{min-height:32px;font-size:13px;border-radius:10px}
+.mtop .planpick{max-width:230px;gap:6px}.mtop .planpick button{min-height:30px;font-size:13px;border-width:1.5px}
+.nyseg.map{padding:3px}.nyseg.map button{min-height:40px;padding:3px}.nyseg.map button b{font-size:12px}.nyseg.map button small{display:none}
+.mgrid{padding:4px;gap:3px 4px}.mcell{min-height:30px;font-size:12.5px}.mgrid b{font-size:11.5px}
+}
