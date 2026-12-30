@@ -16,7 +16,7 @@
   const hm = m => { m = Math.round(m); const d = m >= 1440 ? '다음 날 ' : ''; m = (m + 1440) % 1440; return d + String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') };
   const dur = m => { m = Math.round(m); return m >= 60 ? `${m / 60 | 0}시간${m % 60 ? ' ' + m % 60 + '분' : ''}` : m + '분' };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  steps.forEach(s => { s.m = mins(s.t); s.next = byId[`${s.day}-${s.k + 1}`] });
+  steps.forEach(s => { s.m = mins(s.t); s.next = days[s.day].steps[s.k + 1] });
 
   /* 시각: 일본 시간 기준. 주소에 ?now=2026-12-31T18:00 을 붙이면 그 시각으로 미리 본다 */
   const sim = new URLSearchParams(location.search).get('now'), t0 = Date.now(), simT = sim && Date.parse(sim + ':00+09:00');

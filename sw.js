@@ -1,6 +1,6 @@
 // 오프라인: 앱 파일은 미리 저장, 지도 그림은 OpenStreetMap 규정상 따로 저장하지 않는다. 날씨·길찾기·동기화도 항상 인터넷으로
-const V = 'fk2-d51more4ab', CDN = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
-const FILES = ['./', 'index.html', 'app.css', 'config.js', 'data.js', 'poi.js', 'core.js', 'sync.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-180.png', CDN + 'leaflet.min.css', CDN + 'leaflet.min.js'];
+const V = 'fk2-f10mobile6', CDN = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
+const FILES = ['./', 'index.html', 'app.css', 'config.js', 'data.js', 'poi.js', 'poiko.js', 'core.js', 'sync.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-180.png', CDN + 'leaflet.min.css', CDN + 'leaflet.min.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('fk2-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
