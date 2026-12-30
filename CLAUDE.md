@@ -14,6 +14,7 @@
 ## 구성
 - 휴대폰 앱: `index.html`, `app.js`, `core.js`, `data.js` → https://kim-1997.github.io/fukuoka-guide/
   - `data.js`의 `planB`가 지역별안(기본 탭), 원래 `days`는 예비안.
+  - 디자인 색·간격은 `app.css` 맨 위 변수. 사진은 `img/`(매거진 사진 중 출처가 있는 것만), 출처 목록은 `app.js`의 `PIC`.
   - 앱 파일을 바꾸면 `sw.js`의 캐시 이름을 올린다. push는 사용자가 "올려" 할 때만.
 - `2안_매거진/` 여행 매거진, 1080×1350 PNG 12장
 - `tools/` 매거진을 만드는 스크립트. 다시 만들기: `python -I tools/build.py` (Python, Edge 필요)
